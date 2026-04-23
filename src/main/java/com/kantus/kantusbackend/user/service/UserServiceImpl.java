@@ -1,4 +1,6 @@
 package com.kantus.kantusbackend.user.service;
+import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
+import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
 import com.kantus.kantusbackend.person.entity.Person;
 import com.kantus.kantusbackend.user.dto.UserRequest;
 import com.kantus.kantusbackend.user.dto.UserResponse;

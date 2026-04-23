@@ -13,6 +13,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "person")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class Person extends Auditable {
 
     @Id
