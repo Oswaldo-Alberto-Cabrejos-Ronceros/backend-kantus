@@ -2,6 +2,7 @@ package com.kantus.kantusbackend.user.entity;
 
 import com.kantus.kantusbackend.person.entity.Person;
 import com.kantus.kantusbackend.security.auditory.entity.Auditable;
+import com.kantus.kantusbackend.user.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -27,7 +28,7 @@ public class User extends Auditable {
     private String password;
 
     @Column(nullable = false)
-    private String role;
+    private UserRole role;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "person_id", nullable = false, unique = true)
