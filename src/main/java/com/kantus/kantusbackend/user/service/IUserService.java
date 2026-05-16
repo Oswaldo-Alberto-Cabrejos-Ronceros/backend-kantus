@@ -9,10 +9,11 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 
 public interface IUserService {
-    UserResponse getUserById(Integer id);
+    UserResponse getUserById(Long id);
     List<UserResponse> getAllUsers();
     Page<UserResponse> searchUsers(String email, Boolean status, int page, int size);
     User createUserForPerson(UserRequest request, Person person);
-    void activateUser(Integer id);
-    void deactivateUser(Integer id);
+    User getUserByEmailForAuth(String email);
+    void activateUser(Long id);
+    void deactivateUser(Long id);
 }
