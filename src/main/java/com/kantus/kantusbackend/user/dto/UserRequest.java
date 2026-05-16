@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.user.dto;
 
+import com.kantus.kantusbackend.user.enums.UserRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -20,5 +21,5 @@ public class UserRequest {
     private String password;
 
     @NotBlank
-    private String role;
+    private UserRole role;
 }
