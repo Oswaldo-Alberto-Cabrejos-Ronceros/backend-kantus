@@ -11,11 +11,13 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface UserRepository extends JpaRepository<User, Integer> {
+public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
+    Optional<User> findByEmail(String email);
+
     @Query("SELECT new com.peruanojapones.peruanojapones.user.dto.UserResponse(u.id, u.email, u.role, u.status, p.id, p.name, p.lastname) FROM User u JOIN u.person p WHERE u.id = :id")
-    Optional<UserResponse> findUserResponseById(@Param("id") Integer id);
+    Optional<UserResponse> findUserResponseById(@Param("id") Long id);
 
     @Query("SELECT new com.peruanojapones.peruanojapones.user.dto.UserResponse(u.id, u.email, u.role, u.status, p.id, p.name, p.lastname) FROM User u JOIN u.person p")
     List<UserResponse> findAllUserResponse();

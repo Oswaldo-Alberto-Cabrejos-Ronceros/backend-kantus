@@ -1,4 +1,5 @@
 package com.kantus.kantusbackend.user.service;
+import com.kantus.kantusbackend.config.exception.AuthException;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
 import com.kantus.kantusbackend.person.entity.Person;
@@ -37,7 +38,7 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserResponse getUserById(Integer id) {
+    public UserResponse getUserById(Long id) {
         return userRepository.findUserResponseById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
     }
@@ -70,9 +71,16 @@ public class UserServiceImpl implements IUserService {
         return userRepository.save(user);
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public User getUserByEmailForAuth(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthException("Credenciales inválidas"));
+    }
+
     @Override
     @Transactional
-    public void activateUser(Integer id) {
+    public void activateUser(Long id) {
         User user = userRepository.findById(id).orElseThrow();
         user.setStatus(true);
         userRepository.save(user);
@@ -80,7 +88,7 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     @Transactional
-    public void deactivateUser(Integer id) {
+    public void deactivateUser(Long id) {
         User user = userRepository.findById(id).orElseThrow();
         user.setStatus(false);
         userRepository.save(user);
