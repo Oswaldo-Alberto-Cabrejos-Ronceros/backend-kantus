@@ -4,8 +4,10 @@ import com.kantus.kantusbackend.category.entity.Category;
 import com.kantus.kantusbackend.category.service.ICategoryService;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
+import com.kantus.kantusbackend.order.enums.OrderStatus;
 import com.kantus.kantusbackend.product.dto.ProductRequest;
 import com.kantus.kantusbackend.product.dto.ProductResponse;
+import com.kantus.kantusbackend.product.dto.ProductTopDto;
 import com.kantus.kantusbackend.product.entity.Product;
 import com.kantus.kantusbackend.product.mapper.ProductMapper;
 import com.kantus.kantusbackend.product.repository.ProductRepository;
@@ -129,9 +131,9 @@ public class ProductServiceImpl implements IProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<com.kantus.kantusbackend.product.dto.ProductTopDto> getTopProducts(Integer limit) {
+    public List<ProductTopDto> getTopProducts(Integer limit) {
         Pageable pageable = PageRequest.of(0, limit);
-        return orderRepository.findTopProducts(com.kantus.kantusbackend.order.enums.OrderStatus.COMPLETED, pageable);
+        return orderRepository.findTopProducts(OrderStatus.ENTREGADO, pageable);
     }
 
     private Product findProductByIdOrThrow(Integer id) {

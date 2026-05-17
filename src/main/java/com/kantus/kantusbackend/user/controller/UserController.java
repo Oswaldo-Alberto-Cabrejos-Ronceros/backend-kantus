@@ -1,9 +1,11 @@
 package com.kantus.kantusbackend.user.controller;
 
+import com.kantus.kantusbackend.user.dto.CreateUserDto;
 import com.kantus.kantusbackend.user.dto.UserResponse;
 import com.kantus.kantusbackend.user.service.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,7 +38,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse createUser(@RequestBody UserRequest request) {
+    public UserResponse createUser(@RequestBody CreateUserDto request) {
         return userService.createUser(request);
     }
 }   

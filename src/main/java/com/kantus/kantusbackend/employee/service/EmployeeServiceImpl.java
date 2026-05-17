@@ -40,7 +40,7 @@ public class EmployeeServiceImpl implements IEmployeeService {
 
     @Override
     @Transactional(readOnly = true)
-    public EmployeeResponse getEmployeeById(Integer id) {
+    public EmployeeResponse getEmployeeById(Long id) {
         return employeeRepository.findEmployeeResponseById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
     }
@@ -82,7 +82,7 @@ public class EmployeeServiceImpl implements IEmployeeService {
 
     @Override
     @Transactional
-    public EmployeeResponse updateEmployee(Integer id, EmployeeRequest request) {
+    public EmployeeResponse updateEmployee(Long id, EmployeeRequest request) {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
 
@@ -108,7 +108,7 @@ public class EmployeeServiceImpl implements IEmployeeService {
 
     @Override
     @Transactional
-    public void activateEmployee(Integer id) {
+    public void activateEmployee(Long id) {
         Employee employee = employeeRepository.findById(id).orElseThrow();
         employee.setStatus(true);
         employeeRepository.save(employee);
@@ -116,7 +116,7 @@ public class EmployeeServiceImpl implements IEmployeeService {
 
     @Override
     @Transactional
-    public void deactivateEmployee(Integer id) {
+    public void deactivateEmployee(Long id) {
         Employee employee = employeeRepository.findById(id).orElseThrow();
         employee.setStatus(false);
         employeeRepository.save(employee);

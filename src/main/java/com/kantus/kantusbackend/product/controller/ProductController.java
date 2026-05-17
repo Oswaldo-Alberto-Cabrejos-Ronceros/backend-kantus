@@ -2,6 +2,7 @@ package com.kantus.kantusbackend.product.controller;
 
 import com.kantus.kantusbackend.product.dto.ProductRequest;
 import com.kantus.kantusbackend.product.dto.ProductResponse;
+import com.kantus.kantusbackend.product.dto.ProductTopDto;
 import com.kantus.kantusbackend.product.service.IProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ public class ProductController {
     }
 
     @GetMapping("/top")
-    public List<com.kantus.kantusbackend.product.dto.ProductTopDto> getTopProducts(
+    public List<ProductTopDto> getTopProducts(
             @RequestParam(defaultValue = "10") Integer limit) {
         return productService.getTopProducts(limit);
     }

@@ -8,12 +8,12 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 
 public interface IEmployeeService {
-    EmployeeResponse getEmployeeById(Integer id);
+    EmployeeResponse getEmployeeById(Long id);
     List<EmployeeResponse> getAllEmployees();
     Page<EmployeeResponse> searchEmployees(String name, Boolean status, int page, int size);
     EmployeeResponse createEmployee(EmployeeRequest request);
     EmployeeResponse createEmployeeWithUser(EmployeeUserRequest request);
-    EmployeeResponse updateEmployee(Integer id, EmployeeRequest request);
-    void activateEmployee(Integer id);
-    void deactivateEmployee(Integer id);
+    EmployeeResponse updateEmployee(Long id, EmployeeRequest request);
+    void activateEmployee(Long id);
+    void deactivateEmployee(Long id);
 }

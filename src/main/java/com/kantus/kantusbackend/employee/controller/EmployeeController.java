@@ -36,7 +36,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/{id}")
-    public EmployeeResponse getEmployeeById(@PathVariable Integer id) {
+    public EmployeeResponse getEmployeeById(@PathVariable Long id) {
         return employeeService.getEmployeeById(id);
     }
 
@@ -53,17 +53,17 @@ public class EmployeeController {
     }
 
     @PutMapping("/{id}")
-    public EmployeeResponse updateEmployee(@PathVariable Integer id, @Valid @RequestBody EmployeeRequest request) {
+    public EmployeeResponse updateEmployee(@PathVariable Long id, @Valid @RequestBody EmployeeRequest request) {
         return employeeService.updateEmployee(id, request);
     }
 
     @PatchMapping("/{id}/activate")
-    public void activateEmployee(@PathVariable Integer id) {
+    public void activateEmployee(@PathVariable Long id) {
         employeeService.activateEmployee(id);
     }
 
     @PatchMapping("/{id}/deactivate")
-    public void deactivateEmployee(@PathVariable Integer id) {
+    public void deactivateEmployee(@PathVariable Long id) {
         employeeService.deactivateEmployee(id);
     }
 }
