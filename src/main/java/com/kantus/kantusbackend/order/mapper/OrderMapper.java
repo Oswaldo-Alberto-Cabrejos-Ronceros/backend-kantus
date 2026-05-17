@@ -17,6 +17,7 @@ public interface OrderMapper {
 
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "productName", source = "product.name")
+    @Mapping(target = "productImageUrl", source = "product.imageUrl")
     @Mapping(target = "subtotal", expression = "java(orderItem.getPriceUnitary().multiply(new java.math.BigDecimal(orderItem.getQuantity())))")
     OrderItemResponse toResponse(OrderItem orderItem);
 }

@@ -14,5 +14,6 @@ public class RestaurantTableResponse {
     private String name;
     private Boolean occupied;
     private String qrUrl;
+    private Integer capacity;
     private Boolean status;
 }

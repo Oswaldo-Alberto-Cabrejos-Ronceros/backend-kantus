@@ -81,6 +81,7 @@ public class OrderServiceImpl implements IOrderService {
             RestaurantTable table = tableRepository.findById(request.getTableId())
                     .orElseThrow(() -> new ResourceNotFoundException("Mesa no encontrada"));
             order.setTable(table);
+            order.setPaymentMethod(request.getPaymentMethod());
         } else {
             order.setCustomerName(request.getCustomerName());
             order.setCustomerPhone(request.getCustomerPhone());

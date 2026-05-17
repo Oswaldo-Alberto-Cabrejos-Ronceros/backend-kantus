@@ -13,4 +13,8 @@ import lombok.Setter;
 public class RestaurantTableRequest {
     @NotBlank
     private String name;
+
+    @jakarta.validation.constraints.NotNull
+    @jakarta.validation.constraints.Positive
+    private Integer capacity;
 }
