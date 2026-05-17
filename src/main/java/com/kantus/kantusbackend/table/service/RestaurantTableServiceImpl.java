@@ -75,6 +75,7 @@ public class RestaurantTableServiceImpl implements IRestaurantTableService {
         }
 
         table.setName(request.getName());
+        table.setCapacity(request.getCapacity());
         return tableMapper.toResponse(tableRepository.save(table));
     }
 

@@ -29,5 +29,8 @@ public class RestaurantTable extends Auditable {
     private String qrUrl;
 
     @Column(nullable = false)
+    private Integer capacity = 4;
+
+    @Column(nullable = false)
     private Boolean status;
 }

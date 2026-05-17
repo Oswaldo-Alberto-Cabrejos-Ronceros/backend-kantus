@@ -18,4 +18,5 @@ public class OrderItemResponse {
     private BigDecimal priceUnitary;
     private Integer quantity;
     private BigDecimal subtotal;
+    private String productImageUrl;
 }

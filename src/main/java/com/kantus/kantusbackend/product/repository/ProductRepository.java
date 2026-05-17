@@ -15,16 +15,16 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     boolean existsByName(String name);
     boolean existsById(Integer id);
 
-    @Query("SELECT new com.kantus.kantusbackend.product.dto.ProductResponse(p.id, p.name, p.description, p.price, p.category.id, p.category.name, p.status) FROM Product p WHERE p.id = :id")
+    @Query("SELECT new com.kantus.kantusbackend.product.dto.ProductResponse(p.id, p.name, p.description, p.price, p.category.id, p.category.name, p.status, p.imageUrl) FROM Product p WHERE p.id = :id")
     Optional<ProductResponse> findProductResponseById(@Param("id") Integer id);
 
-    @Query("SELECT new com.kantus.kantusbackend.product.dto.ProductResponse(p.id, p.name, p.description, p.price, p.category.id, p.category.name, p.status) FROM Product p")
+    @Query("SELECT new com.kantus.kantusbackend.product.dto.ProductResponse(p.id, p.name, p.description, p.price, p.category.id, p.category.name, p.status, p.imageUrl) FROM Product p")
     List<ProductResponse> findAllProductResponse();
 
-    @Query("SELECT new com.kantus.kantusbackend.product.dto.ProductResponse(p.id, p.name, p.description, p.price, p.category.id, p.category.name, p.status) FROM Product p WHERE p.category.id = :categoryId")
+    @Query("SELECT new com.kantus.kantusbackend.product.dto.ProductResponse(p.id, p.name, p.description, p.price, p.category.id, p.category.name, p.status, p.imageUrl) FROM Product p WHERE p.category.id = :categoryId")
     List<ProductResponse> findProductsByCategoryId(@Param("categoryId") Integer categoryId);
 
-    @Query("SELECT new com.kantus.kantusbackend.product.dto.ProductResponse(p.id, p.name, p.description, p.price, p.category.id, p.category.name, p.status) " +
+    @Query("SELECT new com.kantus.kantusbackend.product.dto.ProductResponse(p.id, p.name, p.description, p.price, p.category.id, p.category.name, p.status, p.imageUrl) " +
             "FROM Product p " +
             "WHERE (:name IS NULL OR LOWER(CAST(p.name AS text)) LIKE LOWER(CONCAT('%', CAST(:name AS text), '%'))) " +
             "AND (:status IS NULL OR p.status = :status)")

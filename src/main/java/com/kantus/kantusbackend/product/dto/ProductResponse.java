@@ -19,4 +19,5 @@ public class ProductResponse {
     private Integer categoryId;
     private String categoryName;
     private Boolean status;
+    private String imageUrl;
 }
