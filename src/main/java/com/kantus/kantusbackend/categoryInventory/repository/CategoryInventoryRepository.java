@@ -15,13 +15,13 @@ public interface CategoryInventoryRepository extends JpaRepository<CategoryInven
     boolean existsByName(String name);
     boolean existsById(Integer id);
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.categoryinventory.dto.CategoryInventoryResponse(c.id, c.name, c.description, c.status) FROM CategoryInventory c WHERE c.id = :id")
+    @Query("SELECT new com.kantus.kantusbackend.categoryInventory.dto.CategoryInventoryResponse(c.id, c.name, c.description, c.status) FROM CategoryInventory c WHERE c.id = :id")
     Optional<CategoryInventoryResponse> findCategoryInventoryResponseById(@Param("id") Integer id);
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.categoryinventory.dto.CategoryInventoryResponse(c.id, c.name, c.description, c.status) FROM CategoryInventory c")
+    @Query("SELECT new com.kantus.kantusbackend.categoryInventory.dto.CategoryInventoryResponse(c.id, c.name, c.description, c.status) FROM CategoryInventory c")
     List<CategoryInventoryResponse> findAllCategoryInventoryResponse();
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.categoryinventory.dto.CategoryInventoryResponse(c.id, c.name, c.description, c.status) " +
+    @Query("SELECT new com.kantus.kantusbackend.categoryInventory.dto.CategoryInventoryResponse(c.id, c.name, c.description, c.status) " +
             "FROM CategoryInventory c " +
             "WHERE (:name IS NULL OR LOWER(CAST(c.name AS text)) LIKE LOWER(CONCAT('%', CAST(:name AS text), '%'))) " +
             "AND (:status IS NULL OR c.status = :status)")

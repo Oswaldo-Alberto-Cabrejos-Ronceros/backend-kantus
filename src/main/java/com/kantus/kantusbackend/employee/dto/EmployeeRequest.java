@@ -18,7 +18,7 @@ public class EmployeeRequest {
     @NotBlank private String name;
     @NotBlank private String lastname;
     @NotBlank private String documentType;
-    @NotNull private Integer documentNumber;
+    @NotBlank private String documentNumber;
 
     @NotBlank private String position;
     @NotBlank private String contractType;

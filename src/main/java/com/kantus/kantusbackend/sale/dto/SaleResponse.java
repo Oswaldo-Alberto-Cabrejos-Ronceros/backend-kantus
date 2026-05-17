@@ -1,0 +1,24 @@
+package com.kantus.kantusbackend.sale.dto;
+
+import com.kantus.kantusbackend.sale.enums.PaymentMethod;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class SaleResponse {
+    private Integer id;
+    private String codigo;
+    private LocalDateTime fecha;
+    private PaymentMethod metodo;
+    private BigDecimal monto;
+    private Integer orderId;
+    private String orderCode;
+}

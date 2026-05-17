@@ -16,13 +16,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.user.dto.UserResponse(u.id, u.email, u.role, u.status, p.id, p.name, p.lastname) FROM User u JOIN u.person p WHERE u.id = :id")
+    @Query("SELECT new com.kantus.kantusbackend.user.dto.UserResponse(u.id, u.email, u.role, u.status, p.id, p.name, p.lastname) FROM User u JOIN u.person p WHERE u.id = :id")
     Optional<UserResponse> findUserResponseById(@Param("id") Long id);
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.user.dto.UserResponse(u.id, u.email, u.role, u.status, p.id, p.name, p.lastname) FROM User u JOIN u.person p")
+    @Query("SELECT new com.kantus.kantusbackend.user.dto.UserResponse(u.id, u.email, u.role, u.status, p.id, p.name, p.lastname) FROM User u JOIN u.person p")
     List<UserResponse> findAllUserResponse();
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.user.dto.UserResponse(u.id, u.email, u.role, u.status, p.id, p.name, p.lastname) " +
+    @Query("SELECT new com.kantus.kantusbackend.user.dto.UserResponse(u.id, u.email, u.role, u.status, p.id, p.name, p.lastname) " +
             "FROM User u JOIN u.person p " +
             "WHERE (:email IS NULL OR LOWER(CAST(u.email AS text)) LIKE LOWER(CONCAT('%', CAST(:email AS text), '%'))) " +
             "AND (:status IS NULL OR u.status = :status)")

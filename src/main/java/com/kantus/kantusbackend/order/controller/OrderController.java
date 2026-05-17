@@ -1,0 +1,49 @@
+package com.kantus.kantusbackend.order.controller;
+
+import com.kantus.kantusbackend.order.dto.OrderRequest;
+import com.kantus.kantusbackend.order.dto.OrderResponse;
+import com.kantus.kantusbackend.order.enums.OrderStatus;
+import com.kantus.kantusbackend.order.enums.OrderType;
+import com.kantus.kantusbackend.order.service.IOrderService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+
+    private final IOrderService orderService;
+
+    @Autowired
+    public OrderController(IOrderService orderService) {
+        this.orderService = orderService;
+    }
+
+    @GetMapping
+    public Page<OrderResponse> getOrders(
+            @RequestParam(required = false) OrderType type,
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return orderService.getOrders(type, status, page, size);
+    }
+
+    @GetMapping("/{id}")
+    public OrderResponse getOrderById(@PathVariable Integer id) {
+        return orderService.getOrderById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse createOrder(@Valid @RequestBody OrderRequest request) {
+        return orderService.createOrder(request);
+    }
+
+    @PatchMapping("/{id}/status")
+    public OrderResponse updateOrderStatus(@PathVariable Integer id, @RequestParam OrderStatus status) {
+        return orderService.updateOrderStatus(id, status);
+    }
+}

@@ -15,16 +15,16 @@ public interface ProductInventoryRepository extends JpaRepository<ProductInvento
     boolean existsByName(String name);
     boolean existsById(Integer id);
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.productinventory.dto.ProductInventoryResponse(p.id, p.name, p.description, p.categoryInventory.id, p.categoryInventory.name, p.status, p.unitary) FROM ProductInventory p WHERE p.id = :id")
+    @Query("SELECT new com.kantus.kantusbackend.productInventory.dto.ProductInventoryResponse(p.id, p.name, p.description, p.categoryInventory.id, p.categoryInventory.name, p.status, p.unitary) FROM ProductInventory p WHERE p.id = :id")
     Optional<ProductInventoryResponse> findProductInventoryResponseById(@Param("id") Integer id);
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.productinventory.dto.ProductInventoryResponse(p.id, p.name, p.description, p.categoryInventory.id, p.categoryInventory.name, p.status, p.unitary) FROM ProductInventory p")
+    @Query("SELECT new com.kantus.kantusbackend.productInventory.dto.ProductInventoryResponse(p.id, p.name, p.description, p.categoryInventory.id, p.categoryInventory.name, p.status, p.unitary) FROM ProductInventory p")
     List<ProductInventoryResponse> findAllProductInventoryResponse();
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.productinventory.dto.ProductInventoryResponse(p.id, p.name, p.description, p.categoryInventory.id, p.categoryInventory.name, p.status, p.unitary) FROM ProductInventory p WHERE p.categoryInventory.id = :categoryId")
+    @Query("SELECT new com.kantus.kantusbackend.productInventory.dto.ProductInventoryResponse(p.id, p.name, p.description, p.categoryInventory.id, p.categoryInventory.name, p.status, p.unitary) FROM ProductInventory p WHERE p.categoryInventory.id = :categoryId")
     List<ProductInventoryResponse> findProductsInventoryByCategoryId(@Param("categoryId") Integer categoryId);
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.productinventory.dto.ProductInventoryResponse(p.id, p.name, p.description, p.categoryInventory.id, p.categoryInventory.name, p.status, p.unitary) " +
+    @Query("SELECT new com.kantus.kantusbackend.productInventory.dto.ProductInventoryResponse(p.id, p.name, p.description, p.categoryInventory.id, p.categoryInventory.name, p.status, p.unitary) " +
             "FROM ProductInventory p " +
             "WHERE (:name IS NULL OR LOWER(CAST(p.name AS text)) LIKE LOWER(CONCAT('%', CAST(:name AS text), '%'))) " +
             "AND (:status IS NULL OR p.status = :status)")

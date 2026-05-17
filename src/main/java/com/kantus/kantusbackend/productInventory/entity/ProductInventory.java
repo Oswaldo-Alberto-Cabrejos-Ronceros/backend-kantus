@@ -35,4 +35,17 @@ public class ProductInventory extends Auditable {
 
     @Column(nullable = false)
     private String unitary;
+
+    @Column(nullable = false)
+    private Integer cantidad;
+
+    @Column(name = "stock_minimo", nullable = false)
+    private Integer stockMinimo;
+
+    @Column(name = "fecha_vencimiento")
+    private java.time.LocalDate fechaVencimiento;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id")
+    private com.kantus.kantusbackend.supplier.entity.Supplier supplier;
 }

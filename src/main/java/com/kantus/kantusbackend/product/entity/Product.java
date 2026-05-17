@@ -37,4 +37,7 @@ public class Product extends Auditable {
 
     @Column(nullable = false)
     private Boolean status;
+
+    @Column(name = "image_url")
+    private String imageUrl;
 }
