@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.order.service;
 
+import com.kantus.kantusbackend.order.dto.OrderDeliveryDto;
 import com.kantus.kantusbackend.order.dto.OrderRequest;
 import com.kantus.kantusbackend.order.dto.OrderResponse;
 import com.kantus.kantusbackend.order.enums.OrderStatus;
@@ -13,5 +14,5 @@ public interface IOrderService {
     Page<OrderResponse> getOrders(OrderType type, OrderStatus status, int page, int size);
     OrderResponse createOrder(OrderRequest request);
     OrderResponse updateOrderStatus(Integer id, OrderStatus status);
-    List<com.kantus.kantusbackend.order.dto.OrderDeliveryDto> getDeliveryOrders(String status);
+    List<OrderDeliveryDto> getDeliveryOrders(String status);
 }

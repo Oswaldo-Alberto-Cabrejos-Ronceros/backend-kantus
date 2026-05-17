@@ -1,9 +1,7 @@
 package com.kantus.kantusbackend.order.service;
 
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
-import com.kantus.kantusbackend.order.dto.OrderItemRequest;
-import com.kantus.kantusbackend.order.dto.OrderRequest;
-import com.kantus.kantusbackend.order.dto.OrderResponse;
+import com.kantus.kantusbackend.order.dto.*;
 import com.kantus.kantusbackend.order.entity.Order;
 import com.kantus.kantusbackend.order.entity.OrderItem;
 import com.kantus.kantusbackend.order.enums.OrderStatus;
@@ -127,7 +125,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<com.kantus.kantusbackend.order.dto.OrderDeliveryDto> getDeliveryOrders(String statusStr) {
+    public List<OrderDeliveryDto> getDeliveryOrders(String statusStr) {
         OrderStatus status = statusStr != null && !statusStr.isEmpty() ? OrderStatus.valueOf(statusStr.toUpperCase()) : null;
         Pageable pageable = PageRequest.of(0, 100, Sort.by("createdAt").descending());
         
@@ -139,7 +137,7 @@ public class OrderServiceImpl implements IOrderService {
         }
         
         return orders.stream().map(order -> {
-            com.kantus.kantusbackend.order.dto.OrderDeliveryDto dto = new com.kantus.kantusbackend.order.dto.OrderDeliveryDto();
+            OrderDeliveryDto dto = new OrderDeliveryDto();
             dto.setId(order.getId());
             dto.setCode(order.getCode());
             dto.setStatus(order.getStatus().name());
@@ -152,9 +150,9 @@ public class OrderServiceImpl implements IOrderService {
             dto.setTime(order.getCreatedAt());
             dto.setPaymentMethod(order.getPaymentMethod());
             
-            List<com.kantus.kantusbackend.order.dto.OrderDeliveryItemDto> itemsDto = new ArrayList<>();
+            List<OrderDeliveryItemDto> itemsDto = new ArrayList<>();
             for (OrderItem item : order.getItems()) {
-                itemsDto.add(new com.kantus.kantusbackend.order.dto.OrderDeliveryItemDto(
+                itemsDto.add(new OrderDeliveryItemDto(
                         item.getProduct().getId(),
                         item.getProduct().getName(),
                         item.getPriceUnitary(),
