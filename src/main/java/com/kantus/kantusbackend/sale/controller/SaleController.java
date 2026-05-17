@@ -2,6 +2,7 @@ package com.kantus.kantusbackend.sale.controller;
 
 import com.kantus.kantusbackend.sale.dto.SaleRequest;
 import com.kantus.kantusbackend.sale.dto.SaleResponse;
+import com.kantus.kantusbackend.sale.dto.SaleSummaryDto;
 import com.kantus.kantusbackend.sale.enums.PaymentMethod;
 import com.kantus.kantusbackend.sale.service.ISaleService;
 import jakarta.validation.Valid;
@@ -46,7 +47,7 @@ public class SaleController {
     }
 
     @GetMapping("/latest")
-    public java.util.List<com.kantus.kantusbackend.sale.dto.SaleSummaryDto> getLatestSales(
+    public java.util.List<SaleSummaryDto> getLatestSales(
             @RequestParam(defaultValue = "10") Integer limit) {
         return saleService.getLatestSales(limit);
     }

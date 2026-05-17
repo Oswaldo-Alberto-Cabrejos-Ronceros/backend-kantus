@@ -6,6 +6,7 @@ import com.kantus.kantusbackend.order.enums.OrderStatus;
 import com.kantus.kantusbackend.order.repository.OrderRepository;
 import com.kantus.kantusbackend.sale.dto.SaleRequest;
 import com.kantus.kantusbackend.sale.dto.SaleResponse;
+import com.kantus.kantusbackend.sale.dto.SaleSummaryDto;
 import com.kantus.kantusbackend.sale.entity.Sale;
 import com.kantus.kantusbackend.sale.enums.PaymentMethod;
 import com.kantus.kantusbackend.sale.mapper.SaleMapper;
@@ -79,11 +80,11 @@ public class SaleServiceImpl implements ISaleService {
 
     @Override
     @Transactional(readOnly = true)
-    public java.util.List<com.kantus.kantusbackend.sale.dto.SaleSummaryDto> getLatestSales(Integer limit) {
+    public java.util.List<SaleSummaryDto> getLatestSales(Integer limit) {
         Pageable pageable = PageRequest.of(0, limit);
         Page<Sale> sales = saleRepository.findAllByOrderByFechaDesc(pageable);
         return sales.stream().map(sale -> {
-            com.kantus.kantusbackend.sale.dto.SaleSummaryDto dto = new com.kantus.kantusbackend.sale.dto.SaleSummaryDto();
+            SaleSummaryDto dto = new SaleSummaryDto();
             dto.setId(sale.getId());
             dto.setCliente(sale.getOrder().getCustomerName() != null ? sale.getOrder().getCustomerName() : "Público General");
             dto.setFecha(sale.getFecha());

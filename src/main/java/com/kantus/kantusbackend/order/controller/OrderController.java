@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.order.controller;
 
+import com.kantus.kantusbackend.order.dto.OrderDeliveryDto;
 import com.kantus.kantusbackend.order.dto.OrderRequest;
 import com.kantus.kantusbackend.order.dto.OrderResponse;
 import com.kantus.kantusbackend.order.enums.OrderStatus;
@@ -10,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -48,7 +51,7 @@ public class OrderController {
     }
 
     @GetMapping("/delivery")
-    public java.util.List<com.kantus.kantusbackend.order.dto.OrderDeliveryDto> getDeliveryOrders(
+    public List<OrderDeliveryDto> getDeliveryOrders(
             @RequestParam(required = false) String status) {
         return orderService.getDeliveryOrders(status);
     }
