@@ -22,4 +22,6 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
             @Param("endDate") LocalDateTime endDate,
             Pageable pageable
     );
+
+    Page<Sale> findAllByOrderByFechaDesc(Pageable pageable);
 }

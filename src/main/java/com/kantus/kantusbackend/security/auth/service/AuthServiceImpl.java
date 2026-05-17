@@ -42,16 +42,35 @@ public class AuthServiceImpl implements IAuthService {
 
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
         String jwt = jwtUtil.generateAccessToken(userDetails);
+        String refreshToken = jwtUtil.generateRefreshToken(authentication);
 
         User user = userRepository.findByEmail(userDetails.getUsername())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         return new AuthResponse(
                 jwt,
+                refreshToken,
                 user.getEmail(),
                 user.getRole() != null ? user.getRole().name() : null,
                 user.getPerson() != null ? user.getPerson().getName() : null,
                 user.getPerson() != null ? user.getPerson().getLastname() : null
         );
+    }
+
+    @Override
+    public String refreshToken(String token) {
+        if (!jwtUtil.validateToken(token)) {
+            throw new RuntimeException("Refresh token inválido o expirado");
+        }
+        String email = jwtUtil.getEmailFromJwt(token);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        CustomUserDetails userDetails = new CustomUserDetails(
+                user.getId(),
+                user.getEmail(),
+                user.getPassword(),
+                java.util.List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority(user.getRole().name()))
+        );
+        return jwtUtil.generateAccessToken(userDetails);
     }
 }

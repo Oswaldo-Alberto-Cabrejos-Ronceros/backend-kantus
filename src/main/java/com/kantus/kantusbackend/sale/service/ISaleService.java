@@ -11,4 +11,5 @@ public interface ISaleService {
     SaleResponse getSaleById(Integer id);
     Page<SaleResponse> searchSales(PaymentMethod metodo, LocalDateTime startDate, LocalDateTime endDate, int page, int size);
     SaleResponse createSale(SaleRequest request);
+    java.util.List<com.kantus.kantusbackend.sale.dto.SaleSummaryDto> getLatestSales(Integer limit);
 }

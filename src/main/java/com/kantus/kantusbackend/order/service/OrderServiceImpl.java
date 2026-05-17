@@ -124,4 +124,45 @@ public class OrderServiceImpl implements IOrderService {
         order.setStatus(status);
         return orderMapper.toResponse(orderRepository.save(order));
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<com.kantus.kantusbackend.order.dto.OrderDeliveryDto> getDeliveryOrders(String statusStr) {
+        OrderStatus status = statusStr != null && !statusStr.isEmpty() ? OrderStatus.valueOf(statusStr.toUpperCase()) : null;
+        Pageable pageable = PageRequest.of(0, 100, Sort.by("createdAt").descending());
+        
+        Page<Order> orders;
+        if (status != null) {
+            orders = orderRepository.findByTypeAndStatus(OrderType.DELIVERY, status, pageable);
+        } else {
+            orders = orderRepository.findByType(OrderType.DELIVERY, pageable);
+        }
+        
+        return orders.stream().map(order -> {
+            com.kantus.kantusbackend.order.dto.OrderDeliveryDto dto = new com.kantus.kantusbackend.order.dto.OrderDeliveryDto();
+            dto.setId(order.getId());
+            dto.setCode(order.getCode());
+            dto.setStatus(order.getStatus().name());
+            dto.setCustomerName(order.getCustomerName());
+            dto.setCustomerPhone(order.getCustomerPhone());
+            dto.setCustomerEmail(order.getCustomerEmail());
+            dto.setCustomerDni(order.getCustomerDni());
+            dto.setAddress(order.getLocation());
+            dto.setTotalPrice(order.getTotalPrice());
+            dto.setTime(order.getCreatedAt());
+            dto.setPaymentMethod(order.getPaymentMethod());
+            
+            List<com.kantus.kantusbackend.order.dto.OrderDeliveryItemDto> itemsDto = new ArrayList<>();
+            for (OrderItem item : order.getItems()) {
+                itemsDto.add(new com.kantus.kantusbackend.order.dto.OrderDeliveryItemDto(
+                        item.getProduct().getId(),
+                        item.getProduct().getName(),
+                        item.getPriceUnitary(),
+                        item.getQuantity()
+                ));
+            }
+            dto.setProducts(itemsDto);
+            return dto;
+        }).toList();
+    }
 }

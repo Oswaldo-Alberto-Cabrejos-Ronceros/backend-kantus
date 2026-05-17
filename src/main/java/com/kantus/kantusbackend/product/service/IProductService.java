@@ -16,4 +16,5 @@ public interface IProductService {
     void activateProduct(Integer id);
     void deactivateProduct(Integer id);
     boolean existsById(Integer id);
+    List<com.kantus.kantusbackend.product.dto.ProductTopDto> getTopProducts(Integer limit);
 }

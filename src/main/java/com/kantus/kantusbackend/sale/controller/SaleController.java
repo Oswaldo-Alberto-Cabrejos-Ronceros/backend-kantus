@@ -44,4 +44,10 @@ public class SaleController {
     public SaleResponse createSale(@Valid @RequestBody SaleRequest request) {
         return saleService.createSale(request);
     }
+
+    @GetMapping("/latest")
+    public java.util.List<com.kantus.kantusbackend.sale.dto.SaleSummaryDto> getLatestSales(
+            @RequestParam(defaultValue = "10") Integer limit) {
+        return saleService.getLatestSales(limit);
+    }
 }
