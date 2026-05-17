@@ -17,7 +17,7 @@ public class EmployeeResponse {
     private String name;
     private String lastname;
     private String documentType;
-    private Integer documentNumber;
+    private String documentNumber;
     private Boolean status;
 
     private String position;

@@ -30,7 +30,7 @@ public class Person extends Auditable {
     private String documentType;
 
     @Column(name = "document_number", nullable = false, unique = true)
-    private Integer documentNumber;
+    private String documentNumber;
 
     @Column(nullable = false)
     private Boolean status;

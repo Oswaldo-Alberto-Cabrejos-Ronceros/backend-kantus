@@ -13,17 +13,17 @@ import java.util.Optional;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.employee.dto.EmployeeResponse(" +
+    @Query("SELECT new com.kantus.kantusbackend.employee.dto.EmployeeResponse(" +
             "e.id, e.name, e.lastname, e.documentType, e.documentNumber, e.status, " +
             "e.position, e.contractType, e.weeklyHours, e.hourlyWage) FROM Employee e WHERE e.id = :id")
     Optional<EmployeeResponse> findEmployeeResponseById(@Param("id") Integer id);
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.employee.dto.EmployeeResponse(" +
+    @Query("SELECT new com.kantus.kantusbackend.employee.dto.EmployeeResponse(" +
             "e.id, e.name, e.lastname, e.documentType, e.documentNumber, e.status, " +
             "e.position, e.contractType, e.weeklyHours, e.hourlyWage) FROM Employee e")
     List<EmployeeResponse> findAllEmployeeResponse();
 
-    @Query("SELECT new com.peruanojapones.peruanojapones.employee.dto.EmployeeResponse(" +
+    @Query("SELECT new com.kantus.kantusbackend.employee.dto.EmployeeResponse(" +
             "e.id, e.name, e.lastname, e.documentType, e.documentNumber, e.status, " +
             "e.position, e.contractType, e.weeklyHours, e.hourlyWage) " +
             "FROM Employee e " +

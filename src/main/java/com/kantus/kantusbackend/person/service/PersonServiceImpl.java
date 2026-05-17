@@ -20,13 +20,13 @@ public class PersonServiceImpl implements IPersonService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean existsByDocumentNumber(Integer documentNumber) {
+    public boolean existsByDocumentNumber(String documentNumber) {
         return personRepository.existsByDocumentNumber(documentNumber);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public void validateDocument(Integer documentNumber) {
+    public void validateDocument(String documentNumber) {
         if (existsByDocumentNumber(documentNumber)) {
             throw new DuplicateResourceException("El número de documento ya está registrado en el sistema");
         }
