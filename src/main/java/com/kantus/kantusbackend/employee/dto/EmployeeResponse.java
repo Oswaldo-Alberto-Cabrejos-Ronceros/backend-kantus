@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EmployeeResponse {
-    private Integer id;
+    private Long id;
 
     private String name;
     private String lastname;

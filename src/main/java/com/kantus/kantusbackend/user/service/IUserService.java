@@ -1,6 +1,7 @@
 package com.kantus.kantusbackend.user.service;
 
 import com.kantus.kantusbackend.person.entity.Person;
+import com.kantus.kantusbackend.user.dto.CreateUserDto;
 import com.kantus.kantusbackend.user.dto.UserRequest;
 import com.kantus.kantusbackend.user.dto.UserResponse;
 import com.kantus.kantusbackend.user.entity.User;
@@ -16,5 +17,5 @@ public interface IUserService {
     User getUserByEmailForAuth(String email);
     void activateUser(Long id);
     void deactivateUser(Long id);
-    UserResponse createUser(com.kantus.kantusbackend.user.dto.CreateUserDto dto);
+    UserResponse createUser(CreateUserDto dto);
 }

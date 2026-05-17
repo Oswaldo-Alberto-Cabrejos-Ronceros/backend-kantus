@@ -2,7 +2,9 @@ package com.kantus.kantusbackend.user.service;
 import com.kantus.kantusbackend.config.exception.AuthException;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
+import com.kantus.kantusbackend.employee.entity.Employee;
 import com.kantus.kantusbackend.person.entity.Person;
+import com.kantus.kantusbackend.user.dto.CreateUserDto;
 import com.kantus.kantusbackend.user.dto.UserRequest;
 import com.kantus.kantusbackend.user.dto.UserResponse;
 import com.kantus.kantusbackend.user.entity.User;
@@ -95,12 +97,12 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     @Transactional
-    public UserResponse createUser(com.kantus.kantusbackend.user.dto.CreateUserDto dto) {
+    public UserResponse createUser(CreateUserDto dto) {
         if (userRepository.existsByEmail(dto.getUsername())) {
             throw new DuplicateResourceException("El correo ya está en uso");
         }
 
-        com.kantus.kantusbackend.employee.entity.Employee employee = employeeRepository.findById(dto.getEmployeeId())
+        Employee employee = employeeRepository.findById(dto.getEmployeeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado con ID: " + dto.getEmployeeId()));
 
         User user = new User();

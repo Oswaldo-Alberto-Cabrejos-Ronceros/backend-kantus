@@ -2,6 +2,7 @@ package com.kantus.kantusbackend.product.service;
 
 import com.kantus.kantusbackend.product.dto.ProductRequest;
 import com.kantus.kantusbackend.product.dto.ProductResponse;
+import com.kantus.kantusbackend.product.dto.ProductTopDto;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
@@ -16,5 +17,5 @@ public interface IProductService {
     void activateProduct(Integer id);
     void deactivateProduct(Integer id);
     boolean existsById(Integer id);
-    List<com.kantus.kantusbackend.product.dto.ProductTopDto> getTopProducts(Integer limit);
+    List<ProductTopDto> getTopProducts(Integer limit);
 }

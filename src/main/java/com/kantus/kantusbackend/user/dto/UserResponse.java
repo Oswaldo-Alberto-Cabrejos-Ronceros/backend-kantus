@@ -15,7 +15,7 @@ public class UserResponse {
     private String email;
     private UserRole role;
     private Boolean status;
-    private Integer personId;
+    private Long personId;
     private String personName;
     private String personLastname;
 }

@@ -11,12 +11,12 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
+public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     @Query("SELECT new com.kantus.kantusbackend.employee.dto.EmployeeResponse(" +
             "e.id, e.name, e.lastname, e.documentType, e.documentNumber, e.status, " +
             "e.position, e.contractType, e.weeklyHours, e.hourlyWage) FROM Employee e WHERE e.id = :id")
-    Optional<EmployeeResponse> findEmployeeResponseById(@Param("id") Integer id);
+    Optional<EmployeeResponse> findEmployeeResponseById(@Param("id") Long id);
 
     @Query("SELECT new com.kantus.kantusbackend.employee.dto.EmployeeResponse(" +
             "e.id, e.name, e.lastname, e.documentType, e.documentNumber, e.status, " +
