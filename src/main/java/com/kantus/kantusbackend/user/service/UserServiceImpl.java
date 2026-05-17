@@ -23,17 +23,16 @@ import java.util.List;
 public class UserServiceImpl implements IUserService {
 
     private final UserRepository userRepository;
-
-
     private final UserMapper userMapper;
-
     private final PasswordEncoder passwordEncoder;
+    private final com.kantus.kantusbackend.employee.repository.EmployeeRepository employeeRepository;
 
     @Autowired
-    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder, com.kantus.kantusbackend.employee.repository.EmployeeRepository employeeRepository) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.passwordEncoder = passwordEncoder;
+        this.employeeRepository = employeeRepository;
     }
 
     @Override
@@ -92,5 +91,34 @@ public class UserServiceImpl implements IUserService {
         User user = userRepository.findById(id).orElseThrow();
         user.setStatus(false);
         userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse createUser(com.kantus.kantusbackend.user.dto.CreateUserDto dto) {
+        if (userRepository.existsByEmail(dto.getUsername())) {
+            throw new DuplicateResourceException("El correo ya está en uso");
+        }
+
+        com.kantus.kantusbackend.employee.entity.Employee employee = employeeRepository.findById(dto.getEmployeeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado con ID: " + dto.getEmployeeId()));
+
+        User user = new User();
+        user.setEmail(dto.getUsername()); // Map username from DTO to email field in DB
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        
+        com.kantus.kantusbackend.user.enums.UserRole[] roles = com.kantus.kantusbackend.user.enums.UserRole.values();
+        int roleIndex = dto.getRoleId() - 1;
+        if (roleIndex >= 0 && roleIndex < roles.length) {
+            user.setRole(roles[roleIndex]);
+        } else {
+            user.setRole(com.kantus.kantusbackend.user.enums.UserRole.CAJERO); // Default or throw exception
+        }
+        
+        user.setPerson(employee);
+        user.setStatus(dto.getStatus() != null ? dto.getStatus() : true);
+
+        User savedUser = userRepository.save(user);
+        return userMapper.toResponse(savedUser);
     }
 }

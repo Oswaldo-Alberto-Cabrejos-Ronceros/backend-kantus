@@ -16,4 +16,5 @@ public interface IUserService {
     User getUserByEmailForAuth(String email);
     void activateUser(Long id);
     void deactivateUser(Long id);
+    UserResponse createUser(com.kantus.kantusbackend.user.dto.CreateUserDto dto);
 }

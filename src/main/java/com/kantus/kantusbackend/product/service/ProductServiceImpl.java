@@ -24,13 +24,15 @@ public class ProductServiceImpl implements IProductService {
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
-    private final ICategoryService categoryService; // Inyectamos el servicio, no el repositorio
+    private final ICategoryService categoryService;
+    private final com.kantus.kantusbackend.order.repository.OrderRepository orderRepository;
 
     @Autowired
-    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, ICategoryService categoryService) {
+    public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper, ICategoryService categoryService, com.kantus.kantusbackend.order.repository.OrderRepository orderRepository) {
         this.productRepository = productRepository;
         this.productMapper = productMapper;
         this.categoryService = categoryService;
+        this.orderRepository = orderRepository;
     }
 
     @Override
@@ -123,6 +125,13 @@ public class ProductServiceImpl implements IProductService {
     @Transactional(readOnly = true)
     public boolean existsById(Integer id) {
         return productRepository.existsById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<com.kantus.kantusbackend.product.dto.ProductTopDto> getTopProducts(Integer limit) {
+        Pageable pageable = PageRequest.of(0, limit);
+        return orderRepository.findTopProducts(com.kantus.kantusbackend.order.enums.OrderStatus.COMPLETED, pageable);
     }
 
     private Product findProductByIdOrThrow(Integer id) {

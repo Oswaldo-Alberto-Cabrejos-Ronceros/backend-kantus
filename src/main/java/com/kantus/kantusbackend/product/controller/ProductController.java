@@ -23,6 +23,12 @@ public class ProductController {
         return productService.getAllProducts();
     }
 
+    @GetMapping("/top")
+    public List<com.kantus.kantusbackend.product.dto.ProductTopDto> getTopProducts(
+            @RequestParam(defaultValue = "10") Integer limit) {
+        return productService.getTopProducts(limit);
+    }
+
     @GetMapping("/search")
     public Page<ProductResponse> searchProducts(
             @RequestParam(required = false) String name,

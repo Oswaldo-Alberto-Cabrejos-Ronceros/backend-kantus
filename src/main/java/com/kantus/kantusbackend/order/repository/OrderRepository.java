@@ -23,4 +23,11 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
 
     @EntityGraph(attributePaths = {"table", "items", "items.product"})
     Page<Order> findByType(OrderType type, Pageable pageable);
+
+    @org.springframework.data.jpa.repository.Query("SELECT new com.kantus.kantusbackend.product.dto.ProductTopDto(p.id, p.name, SUM(oi.quantity), SUM(oi.quantity * oi.priceUnitary)) " +
+            "FROM Order o JOIN o.items oi JOIN oi.product p " +
+            "WHERE o.status = :status " +
+            "GROUP BY p.id, p.name " +
+            "ORDER BY SUM(oi.quantity) DESC")
+    java.util.List<com.kantus.kantusbackend.product.dto.ProductTopDto> findTopProducts(@org.springframework.data.repository.query.Param("status") OrderStatus status, Pageable pageable);
 }

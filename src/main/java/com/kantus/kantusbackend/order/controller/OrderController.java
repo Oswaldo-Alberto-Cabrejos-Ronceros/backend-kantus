@@ -46,4 +46,10 @@ public class OrderController {
     public OrderResponse updateOrderStatus(@PathVariable Integer id, @RequestParam OrderStatus status) {
         return orderService.updateOrderStatus(id, status);
     }
+
+    @GetMapping("/delivery")
+    public java.util.List<com.kantus.kantusbackend.order.dto.OrderDeliveryDto> getDeliveryOrders(
+            @RequestParam(required = false) String status) {
+        return orderService.getDeliveryOrders(status);
+    }
 }

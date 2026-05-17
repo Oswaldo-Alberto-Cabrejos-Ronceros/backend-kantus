@@ -76,4 +76,22 @@ public class SaleServiceImpl implements ISaleService {
 
         return saleMapper.toResponse(saleRepository.save(sale));
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<com.kantus.kantusbackend.sale.dto.SaleSummaryDto> getLatestSales(Integer limit) {
+        Pageable pageable = PageRequest.of(0, limit);
+        Page<Sale> sales = saleRepository.findAllByOrderByFechaDesc(pageable);
+        return sales.stream().map(sale -> {
+            com.kantus.kantusbackend.sale.dto.SaleSummaryDto dto = new com.kantus.kantusbackend.sale.dto.SaleSummaryDto();
+            dto.setId(sale.getId());
+            dto.setCliente(sale.getOrder().getCustomerName() != null ? sale.getOrder().getCustomerName() : "Público General");
+            dto.setFecha(sale.getFecha());
+            dto.setTotal(sale.getMonto());
+            dto.setEstado(sale.getOrder().getStatus().name());
+            dto.setMetodoPago(sale.getMetodo().name());
+            dto.setOrderId(sale.getOrder().getId());
+            return dto;
+        }).toList();
+    }
 }
