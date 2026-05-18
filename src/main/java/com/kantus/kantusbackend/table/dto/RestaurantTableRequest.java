@@ -1,6 +1,8 @@
 package com.kantus.kantusbackend.table.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,7 +16,7 @@ public class RestaurantTableRequest {
     @NotBlank
     private String name;
 
-    @jakarta.validation.constraints.NotNull
-    @jakarta.validation.constraints.Positive
+    @NotNull
+    @Positive
     private Integer capacity;
 }
