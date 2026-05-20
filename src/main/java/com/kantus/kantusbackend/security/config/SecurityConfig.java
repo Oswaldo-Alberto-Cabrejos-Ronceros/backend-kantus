@@ -49,15 +49,64 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(httpRequest -> {
                     httpRequest
+                            // Auth & Swagger/Docs
                             .requestMatchers(
                                     "/api/auth/**",
                                     "/swagger-ui/**",
                                     "/v3/api-docs/**",
                                     "/api-docs/**",
                                     "/swagger-resources/**",
-                                    "/webjars/**",
-                                    "/api/employees/**")
+                                    "/webjars/**")
                             .permitAll()
+                            // Public GET endpoints
+                            .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/tables/**").permitAll()
+                            // Users
+                            .requestMatchers(HttpMethod.GET, "/api/users/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/api/users/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/users/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/users/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
+                            // Employees
+                            .requestMatchers(HttpMethod.GET, "/api/employees/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/api/employees/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/employees/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/employees/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/employees/**").hasRole("ADMIN")
+                            // Suppliers
+                            .requestMatchers(HttpMethod.GET, "/api/suppliers/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/api/suppliers/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/suppliers/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/suppliers/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/suppliers/**").hasRole("ADMIN")
+                            // Products & Categories
+                            .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/products/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/api/categories/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/categories/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/categories/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/categories/**").hasRole("ADMIN")
+                            // Tables
+                            .requestMatchers(HttpMethod.POST, "/api/tables/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/tables/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/tables/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/tables/**").hasRole("ADMIN")
+                            // Inventories 
+                            .requestMatchers("/api/products-inventory/**").hasRole("ADMIN")
+                            .requestMatchers("/api/categories-inventory/**").hasRole("ADMIN")
+                            .requestMatchers("/api/inventory-movements/**").hasRole("ADMIN")
+                            // Cashboxes
+                            .requestMatchers("/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO")
+                            // Sales
+                            .requestMatchers("/api/sales/**").hasAnyRole("ADMIN", "CAJERO")
+                            // Dashboard
+                            .requestMatchers("/api/dashboard/**").hasAnyRole("ADMIN", "CAJERO")
+                            // Orders
+                            .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "MOZO", "CAJERO", "COCINERO", "DELIVERY")
+                            // Any other request must be authenticated
                             .anyRequest().authenticated();
                 })
                 .exceptionHandling(exception -> exception
