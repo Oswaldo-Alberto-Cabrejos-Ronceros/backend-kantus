@@ -11,7 +11,9 @@ public class WebConfig implements WebMvcConfigurer {
         //activamos cors para todos los endpoints
         corsRegistry.addMapping("/**")
                 .allowedOrigins("http://localhost:3000",
-                        "https://localhost:3000") //origines permitidos
+                        "https://localhost:3000",
+                        "http://localhost:3001",
+                        "https://localhost:3001") //origines permitidos
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH") //metodos permitidos
                 .allowedHeaders("*")
                 .allowCredentials(true);
