@@ -92,7 +92,7 @@ public class SecurityConfig {
                             // Tables
                             .requestMatchers(HttpMethod.POST, "/api/tables/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PUT, "/api/tables/**").hasRole("ADMIN")
-                            .requestMatchers(HttpMethod.PATCH, "/api/tables/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/tables/**").hasAnyRole("ADMIN", "MOZO")
                             .requestMatchers(HttpMethod.DELETE, "/api/tables/**").hasRole("ADMIN")
                             // Inventories 
                             .requestMatchers("/api/products-inventory/**").hasRole("ADMIN")
@@ -101,11 +101,12 @@ public class SecurityConfig {
                             // Cashboxes
                             .requestMatchers("/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO")
                             // Sales
-                            .requestMatchers("/api/sales/**").hasAnyRole("ADMIN", "CAJERO")
+                            .requestMatchers("/api/sales/**").hasAnyRole("ADMIN", "CAJERO", "MOZO")
                             // Dashboard
                             .requestMatchers("/api/dashboard/**").hasAnyRole("ADMIN", "CAJERO")
                             // Orders
-                            .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "MOZO", "CAJERO", "COCINERO", "DELIVERY")
+                            //.requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "MOZO", "CAJERO", "COCINERO", "DELIVERY")
+                            .requestMatchers("/api/orders/**").permitAll()
                             // Any other request must be authenticated
                             .anyRequest().authenticated();
                 })
@@ -148,7 +149,9 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(
                 "http://localhost:3000",
-                "https://localhost:3000"));
+                "https://localhost:3000",
+                "http://localhost:3001",
+                "https://localhost:3001"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Requested-With", "Accept"));
         configuration.setAllowCredentials(true);
