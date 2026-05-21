@@ -66,4 +66,9 @@ public class EmployeeController {
     public void deactivateEmployee(@PathVariable Long id) {
         employeeService.deactivateEmployee(id);
     }
+
+    @GetMapping("/user/{userId}")
+    public EmployeeResponse getEmployeeByUserId(@PathVariable Long userId) {
+        return employeeService.getEmployeeByUserId(userId);
+    }
 }

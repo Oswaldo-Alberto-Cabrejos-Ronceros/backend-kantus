@@ -9,9 +9,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public interface CashBoxRepository extends JpaRepository<CashBox, Integer> {
     boolean existsByName(String name);
+
+    Optional<CashBox> findFirstByEmployeeIdOrderByOpeningTimeDesc(Long employeeId);
+
+    Page<CashBox> findByEmployeeId(Long employeeId, Pageable pageable);
 
     @Query("SELECT c FROM CashBox c " +
             "WHERE (:name IS NULL OR LOWER(CAST(c.name AS text)) LIKE LOWER(CONCAT('%', CAST(:name AS text), '%'))) " +

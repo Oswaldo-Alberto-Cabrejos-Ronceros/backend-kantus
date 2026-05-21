@@ -34,4 +34,11 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
             @Param("status") Boolean status,
             Pageable pageable
     );
+
+    @Query("SELECT new com.kantus.kantusbackend.employee.dto.EmployeeResponse(" +
+            "e.id, e.name, e.lastname, e.documentType, e.documentNumber, e.status, " +
+            "e.position, e.contractType, e.weeklyHours, e.hourlyWage) " +
+            "FROM Employee e " +
+            "WHERE e.id = (SELECT u.person.id FROM User u WHERE u.id = :userId)")
+    Optional<EmployeeResponse> findEmployeeResponseByUserId(@Param("userId") Long userId);
 }

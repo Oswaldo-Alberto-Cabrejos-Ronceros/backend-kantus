@@ -13,6 +13,8 @@ import com.kantus.kantusbackend.cashbox.repository.CashBoxRepository;
 import com.kantus.kantusbackend.cashbox.repository.MovementCashboxRepository;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
+import com.kantus.kantusbackend.employee.entity.Employee;
+import com.kantus.kantusbackend.employee.repository.EmployeeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -34,14 +36,17 @@ public class CashBoxServiceImpl implements ICashBoxService {
     private final CashBoxRepository cashBoxRepository;
     private final MovementCashboxRepository movementRepository;
     private final CashBoxMapper cashBoxMapper;
+    private final EmployeeRepository employeeRepository;
 
     @Autowired
     public CashBoxServiceImpl(CashBoxRepository cashBoxRepository,
                               MovementCashboxRepository movementRepository,
-                              CashBoxMapper cashBoxMapper) {
+                              CashBoxMapper cashBoxMapper,
+                              EmployeeRepository employeeRepository) {
         this.cashBoxRepository = cashBoxRepository;
         this.movementRepository = movementRepository;
         this.cashBoxMapper = cashBoxMapper;
+        this.employeeRepository = employeeRepository;
     }
 
     @Override
@@ -67,7 +72,11 @@ public class CashBoxServiceImpl implements ICashBoxService {
             throw new DuplicateResourceException("El nombre de la caja ya existe");
         }
 
+        Employee employee = employeeRepository.findById(request.getEmployeeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+
         CashBox cashBox = cashBoxMapper.toEntity(request);
+        cashBox.setEmployee(employee);
         cashBox.setStatus(CashBoxStatus.ABIERTA);
         cashBox.setOpeningTime(LocalDateTime.now());
         cashBox.setCurrentBalance(request.getOpeningAmount());
@@ -130,6 +139,28 @@ public class CashBoxServiceImpl implements ICashBoxService {
     public Page<MovementCashboxResponse> getMovementsByCashBoxIdPaginated(Integer cashBoxId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
         return movementRepository.findByCashBoxId(cashBoxId, pageable)
+                .map(cashBoxMapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CashBoxResponse getLatestCashBoxByEmployeeId(Long employeeId) {
+        if (!employeeRepository.existsById(employeeId)) {
+            throw new ResourceNotFoundException("Empleado no encontrado");
+        }
+        CashBox cashBox = cashBoxRepository.findFirstByEmployeeIdOrderByOpeningTimeDesc(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró ninguna caja para este empleado"));
+        return cashBoxMapper.toResponse(cashBox);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CashBoxResponse> getCashBoxesByEmployeeIdPaginated(Long employeeId, int page, int size) {
+        if (!employeeRepository.existsById(employeeId)) {
+            throw new ResourceNotFoundException("Empleado no encontrado");
+        }
+        Pageable pageable = PageRequest.of(page, size, Sort.by("openingTime").descending());
+        return cashBoxRepository.findByEmployeeId(employeeId, pageable)
                 .map(cashBoxMapper::toResponse);
     }
 }

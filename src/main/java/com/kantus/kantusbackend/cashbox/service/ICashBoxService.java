@@ -15,6 +15,8 @@ public interface ICashBoxService {
     Page<CashBoxResponse> searchCashBoxes(String name, CashBoxStatus status, LocalDateTime startDate, LocalDateTime endDate, int page, int size);
     CashBoxResponse openCashBox(CashBoxRequest request);
     CashBoxResponse closeCashBox(Integer id);
+    CashBoxResponse getLatestCashBoxByEmployeeId(Long employeeId);
+    Page<CashBoxResponse> getCashBoxesByEmployeeIdPaginated(Long employeeId, int page, int size);
     
     MovementCashboxResponse addMovement(MovementCashboxRequest request);
     List<MovementCashboxResponse> getMovementsByCashBoxId(Integer cashBoxId);

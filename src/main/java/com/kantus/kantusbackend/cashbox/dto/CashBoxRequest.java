@@ -21,4 +21,7 @@ public class CashBoxRequest {
     @NotNull
     @PositiveOrZero
     private BigDecimal openingAmount;
+
+    @NotNull
+    private Long employeeId;
 }
