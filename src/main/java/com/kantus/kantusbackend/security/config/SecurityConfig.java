@@ -98,10 +98,16 @@ public class SecurityConfig {
                             .requestMatchers("/api/products-inventory/**").hasRole("ADMIN")
                             .requestMatchers("/api/categories-inventory/**").hasRole("ADMIN")
                             .requestMatchers("/api/inventory-movements/**").hasRole("ADMIN")
-                            // Cashboxes
-                            .requestMatchers("/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO")
+                            // Cashboxes - MOZO necesita GET para ver la caja activa al cobrar
+                            .requestMatchers(HttpMethod.GET, "/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO", "MOZO")
+                            .requestMatchers(HttpMethod.POST, "/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO")
+                            .requestMatchers(HttpMethod.PATCH, "/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO")
                             // Sales
                             .requestMatchers("/api/sales/**").hasAnyRole("ADMIN", "CAJERO", "MOZO")
+                            // Comprobantes — las vistas HTML son públicas (el mozo las comparte con el cliente)
+                            .requestMatchers(HttpMethod.GET, "/api/comprobantes/*/view").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/comprobantes/by-order/*/view").permitAll()
+                            .requestMatchers("/api/comprobantes/**").hasAnyRole("ADMIN", "CAJERO", "MOZO")
                             // Dashboard
                             .requestMatchers("/api/dashboard/**").hasAnyRole("ADMIN", "CAJERO")
                             // Orders

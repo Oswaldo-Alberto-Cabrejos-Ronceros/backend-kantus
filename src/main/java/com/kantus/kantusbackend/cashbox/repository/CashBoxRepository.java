@@ -12,7 +12,9 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 public interface CashBoxRepository extends JpaRepository<CashBox, Integer> {
-    boolean existsByName(String name);
+    boolean existsByNameAndStatus(String name, CashBoxStatus status);
+
+    boolean existsByEmployeeIdAndStatus(Long employeeId, CashBoxStatus status);
 
     Optional<CashBox> findFirstByEmployeeIdOrderByOpeningTimeDesc(Long employeeId);
 

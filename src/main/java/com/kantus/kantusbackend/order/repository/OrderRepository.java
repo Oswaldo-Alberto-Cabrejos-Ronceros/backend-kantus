@@ -15,13 +15,15 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     @EntityGraph(attributePaths = {"table", "items", "items.product"})
     Optional<Order> findById(Integer id);
 
-    @EntityGraph(attributePaths = {"table", "items", "items.product"})
+    // Sin items en el EntityGraph: evita el warning firstResult/maxResults+collection fetch.
+    // Los items se cargan en lote (BatchSize=30) automáticamente al accederlos.
+    @EntityGraph(attributePaths = {"table"})
     Page<Order> findAll(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"table", "items", "items.product"})
+    @EntityGraph(attributePaths = {"table"})
     Page<Order> findByTypeAndStatus(OrderType type, OrderStatus status, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"table", "items", "items.product"})
+    @EntityGraph(attributePaths = {"table"})
     Page<Order> findByType(OrderType type, Pageable pageable);
 
     @org.springframework.data.jpa.repository.Query("SELECT new com.kantus.kantusbackend.product.dto.ProductTopDto(p.id, p.name, SUM(oi.quantity), SUM(oi.quantity * oi.priceUnitary)) " +

@@ -2,6 +2,7 @@ package com.kantus.kantusbackend.cashbox.service;
 
 import com.kantus.kantusbackend.cashbox.dto.CashBoxRequest;
 import com.kantus.kantusbackend.cashbox.dto.CashBoxResponse;
+import com.kantus.kantusbackend.cashbox.dto.CloseCashboxRequest;
 import com.kantus.kantusbackend.cashbox.dto.MovementCashboxRequest;
 import com.kantus.kantusbackend.cashbox.dto.MovementCashboxResponse;
 import com.kantus.kantusbackend.cashbox.entity.CashBox;
@@ -11,6 +12,7 @@ import com.kantus.kantusbackend.cashbox.enums.MovementType;
 import com.kantus.kantusbackend.cashbox.mapper.CashBoxMapper;
 import com.kantus.kantusbackend.cashbox.repository.CashBoxRepository;
 import com.kantus.kantusbackend.cashbox.repository.MovementCashboxRepository;
+import com.kantus.kantusbackend.config.exception.BusinessLogicException;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
 import com.kantus.kantusbackend.employee.entity.Employee;
@@ -68,12 +70,19 @@ public class CashBoxServiceImpl implements ICashBoxService {
     @Override
     @Transactional
     public CashBoxResponse openCashBox(CashBoxRequest request) {
-        if (cashBoxRepository.existsByName(request.getName())) {
-            throw new DuplicateResourceException("El nombre de la caja ya existe");
+        // Block if there's already an open cashbox with the same name (prevents duplicates, allows reopen after close)
+        if (cashBoxRepository.existsByNameAndStatus(request.getName(), CashBoxStatus.ABIERTA)) {
+            throw new BusinessLogicException("Ya hay una caja abierta con ese nombre. Debes cerrarla antes de abrir una nueva.");
         }
 
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+        Employee employee = null;
+        if (request.getEmployeeId() != null) {
+            if (cashBoxRepository.existsByEmployeeIdAndStatus(request.getEmployeeId(), CashBoxStatus.ABIERTA)) {
+                throw new BusinessLogicException("Ya tienes una caja abierta. Debes cerrarla antes de abrir una nueva.");
+            }
+            employee = employeeRepository.findById(request.getEmployeeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+        }
 
         CashBox cashBox = cashBoxMapper.toEntity(request);
         cashBox.setEmployee(employee);
@@ -81,13 +90,14 @@ public class CashBoxServiceImpl implements ICashBoxService {
         cashBox.setOpeningTime(LocalDateTime.now());
         cashBox.setCurrentBalance(request.getOpeningAmount());
         cashBox.setCollectedSales(BigDecimal.ZERO);
+        cashBox.setDigitalBalance(BigDecimal.ZERO); // siempre inicializa en 0 para cajas nuevas
 
         return cashBoxMapper.toResponse(cashBoxRepository.save(cashBox));
     }
 
     @Override
     @Transactional
-    public CashBoxResponse closeCashBox(Integer id) {
+    public CashBoxResponse closeCashBox(Integer id, CloseCashboxRequest request) {
         CashBox cashBox = cashBoxRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Caja no encontrada"));
 
@@ -97,6 +107,9 @@ public class CashBoxServiceImpl implements ICashBoxService {
 
         cashBox.setStatus(CashBoxStatus.CERRADA);
         cashBox.setClosingTime(LocalDateTime.now());
+        if (request != null && request.getClosingAmount() != null) {
+            cashBox.setClosingAmount(request.getClosingAmount());
+        }
 
         return cashBoxMapper.toResponse(cashBoxRepository.save(cashBox));
     }

@@ -36,7 +36,7 @@ public class DashboardController {
 
     @GetMapping("/latest-sales")
     public List<SaleResponse> getLatestSales() {
-        Page<SaleResponse> page = saleService.searchSales(null, null, null, 0, 5);
+        Page<SaleResponse> page = saleService.searchSales(null, null, null, null, 0, 5);
         return page.getContent();
     }
 }

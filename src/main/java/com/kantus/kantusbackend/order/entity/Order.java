@@ -64,5 +64,6 @@ public class Order extends Auditable {
     private String paymentMethod;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @org.hibernate.annotations.BatchSize(size = 30)
     private List<OrderItem> items = new ArrayList<>();
 }

@@ -21,4 +21,6 @@ public class SaleResponse {
     private BigDecimal monto;
     private Integer orderId;
     private String orderCode;
+    /** ID del comprobante generado (null si no se solicitó) */
+    private Integer comprobanteId;
 }

@@ -21,6 +21,7 @@ public class MovementCashboxResponse {
     private LocalTime hora;
     private String codigoPedidos;
     private String tipoComprobante;
+    private String metodoPago;
     private String descripcion;
     private MovementType tipo;
     private BigDecimal monto;
