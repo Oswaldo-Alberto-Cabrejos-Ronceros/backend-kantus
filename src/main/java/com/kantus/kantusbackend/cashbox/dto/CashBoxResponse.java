@@ -22,4 +22,7 @@ public class CashBoxResponse {
     private LocalDateTime openingTime;
     private LocalDateTime closingTime;
     private CashBoxStatus status;
+    private Long employeeId;
+    private String employeeName;
+    private String employeeLastname;
 }

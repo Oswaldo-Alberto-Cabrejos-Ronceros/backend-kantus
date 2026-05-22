@@ -121,4 +121,11 @@ public class EmployeeServiceImpl implements IEmployeeService {
         employee.setStatus(false);
         employeeRepository.save(employee);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EmployeeResponse getEmployeeByUserId(Long userId) {
+        return employeeRepository.findEmployeeResponseByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado para el usuario especificado"));
+    }
 }

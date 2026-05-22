@@ -12,7 +12,12 @@ import org.mapstruct.ReportingPolicy;
 
 @Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE, componentModel = "spring")
 public interface CashBoxMapper {
+    @Mapping(target = "employee", ignore = true)
     CashBox toEntity(CashBoxRequest request);
+
+    @Mapping(target = "employeeId", source = "employee.id")
+    @Mapping(target = "employeeName", source = "employee.name")
+    @Mapping(target = "employeeLastname", source = "employee.lastname")
     CashBoxResponse toResponse(CashBox cashBox);
 
     @Mapping(target = "cashBoxId", source = "cashBox.id")

@@ -66,4 +66,17 @@ public class CashBoxController {
             @RequestParam(defaultValue = "10") int size) {
         return cashBoxService.getMovementsByCashBoxIdPaginated(id, page, size);
     }
+
+    @GetMapping("/employee/{employeeId}/latest")
+    public CashBoxResponse getLatestCashBoxByEmployeeId(@PathVariable Long employeeId) {
+        return cashBoxService.getLatestCashBoxByEmployeeId(employeeId);
+    }
+
+    @GetMapping("/employee/{employeeId}")
+    public Page<CashBoxResponse> getCashBoxesByEmployeeId(
+            @PathVariable Long employeeId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return cashBoxService.getCashBoxesByEmployeeIdPaginated(employeeId, page, size);
+    }
 }

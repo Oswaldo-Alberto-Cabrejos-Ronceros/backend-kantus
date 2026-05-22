@@ -16,4 +16,5 @@ public interface IEmployeeService {
     EmployeeResponse updateEmployee(Long id, EmployeeRequest request);
     void activateEmployee(Long id);
     void deactivateEmployee(Long id);
+    EmployeeResponse getEmployeeByUserId(Long userId);
 }

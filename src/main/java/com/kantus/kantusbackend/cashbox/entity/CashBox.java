@@ -1,6 +1,7 @@
 package com.kantus.kantusbackend.cashbox.entity;
 
 import com.kantus.kantusbackend.cashbox.enums.CashBoxStatus;
+import com.kantus.kantusbackend.employee.entity.Employee;
 import com.kantus.kantusbackend.security.auditory.entity.Auditable;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -24,6 +25,10 @@ public class CashBox extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee_id", nullable = false)
+    private Employee employee;
 
     @Column(nullable = false, unique = true)
     private String name;
