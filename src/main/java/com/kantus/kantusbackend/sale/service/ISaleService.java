@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 public interface ISaleService {
     SaleResponse getSaleById(Integer id);
-    Page<SaleResponse> searchSales(PaymentMethod metodo, LocalDateTime startDate, LocalDateTime endDate, int page, int size);
+    Page<SaleResponse> searchSales(PaymentMethod metodo, LocalDateTime startDate, LocalDateTime endDate, String codigo, int page, int size);
     SaleResponse createSale(SaleRequest request);
     java.util.List<SaleSummaryDto> getLatestSales(Integer limit);
 }

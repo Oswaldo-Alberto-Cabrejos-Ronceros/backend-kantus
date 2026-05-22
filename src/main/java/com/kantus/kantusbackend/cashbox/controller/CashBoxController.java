@@ -2,6 +2,7 @@ package com.kantus.kantusbackend.cashbox.controller;
 
 import com.kantus.kantusbackend.cashbox.dto.CashBoxRequest;
 import com.kantus.kantusbackend.cashbox.dto.CashBoxResponse;
+import com.kantus.kantusbackend.cashbox.dto.CloseCashboxRequest;
 import com.kantus.kantusbackend.cashbox.dto.MovementCashboxRequest;
 import com.kantus.kantusbackend.cashbox.dto.MovementCashboxResponse;
 import com.kantus.kantusbackend.cashbox.enums.CashBoxStatus;
@@ -49,8 +50,9 @@ public class CashBoxController {
     }
 
     @PatchMapping("/{id}/close")
-    public CashBoxResponse closeCashBox(@PathVariable Integer id) {
-        return cashBoxService.closeCashBox(id);
+    public CashBoxResponse closeCashBox(@PathVariable Integer id,
+                                        @RequestBody(required = false) CloseCashboxRequest request) {
+        return cashBoxService.closeCashBox(id, request);
     }
 
     @PostMapping("/movements")

@@ -2,6 +2,7 @@ package com.kantus.kantusbackend.cashbox.service;
 
 import com.kantus.kantusbackend.cashbox.dto.CashBoxRequest;
 import com.kantus.kantusbackend.cashbox.dto.CashBoxResponse;
+import com.kantus.kantusbackend.cashbox.dto.CloseCashboxRequest;
 import com.kantus.kantusbackend.cashbox.dto.MovementCashboxRequest;
 import com.kantus.kantusbackend.cashbox.dto.MovementCashboxResponse;
 import com.kantus.kantusbackend.cashbox.enums.CashBoxStatus;
@@ -14,7 +15,7 @@ public interface ICashBoxService {
     CashBoxResponse getCashBoxById(Integer id);
     Page<CashBoxResponse> searchCashBoxes(String name, CashBoxStatus status, LocalDateTime startDate, LocalDateTime endDate, int page, int size);
     CashBoxResponse openCashBox(CashBoxRequest request);
-    CashBoxResponse closeCashBox(Integer id);
+    CashBoxResponse closeCashBox(Integer id, CloseCashboxRequest request);
     CashBoxResponse getLatestCashBoxByEmployeeId(Long employeeId);
     Page<CashBoxResponse> getCashBoxesByEmployeeIdPaginated(Long employeeId, int page, int size);
     

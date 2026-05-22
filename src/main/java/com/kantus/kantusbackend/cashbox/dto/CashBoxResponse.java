@@ -21,6 +21,9 @@ public class CashBoxResponse {
     private BigDecimal collectedSales;
     private LocalDateTime openingTime;
     private LocalDateTime closingTime;
+    private BigDecimal closingAmount;
+    /** Acumulado de pagos digitales (Yape, Tarjeta, etc.) — no es efectivo físico */
+    private BigDecimal digitalBalance;
     private CashBoxStatus status;
     private Long employeeId;
     private String employeeName;

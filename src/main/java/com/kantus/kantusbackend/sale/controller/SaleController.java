@@ -30,9 +30,10 @@ public class SaleController {
             @RequestParam(required = false) PaymentMethod metodo,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+            @RequestParam(required = false) String codigo,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return saleService.searchSales(metodo, startDate, endDate, page, size);
+            @RequestParam(defaultValue = "20") int size) {
+        return saleService.searchSales(metodo, startDate, endDate, codigo, page, size);
     }
 
     @GetMapping("/{id}")

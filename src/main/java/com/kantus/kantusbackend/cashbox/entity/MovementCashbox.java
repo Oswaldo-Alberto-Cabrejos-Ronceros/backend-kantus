@@ -39,6 +39,10 @@ public class MovementCashbox {
     @Column(name = "tipo_comprobante")
     private String tipoComprobante;
 
+    /** Método de pago de la venta asociada (EFECTIVO, YAPE, TARJETA, MERCADO_PAGO). Null en movimientos manuales. */
+    @Column(name = "metodo_pago")
+    private String metodoPago;
+
     @Column(nullable = false)
     private String descripcion;
 

@@ -27,10 +27,10 @@ public class CashBox extends Auditable {
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee_id", nullable = false)
+    @JoinColumn(name = "employee_id", nullable = true)
     private Employee employee;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String name;
 
     @Column(name = "opening_amount", nullable = false, precision = 10, scale = 2)
@@ -47,6 +47,17 @@ public class CashBox extends Auditable {
 
     @Column(name = "closing_time")
     private LocalDateTime closingTime;
+
+    @Column(name = "closing_amount", precision = 10, scale = 2)
+    private BigDecimal closingAmount;
+
+    /**
+     * Saldo acumulado de pagos digitales (Yape, Tarjeta, Mercado Pago).
+     * Este dinero NO entra a la caja física; es informativo para cuadre de turno.
+     * Nullable para compatibilidad con cajas existentes (se trata como 0 en código).
+     */
+    @Column(name = "digital_balance", nullable = true, precision = 10, scale = 2)
+    private BigDecimal digitalBalance;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
