@@ -1,5 +1,7 @@
 package com.kantus.kantusbackend.security.auth.service;
 
+import com.kantus.kantusbackend.config.exception.AuthException;
+import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
 import com.kantus.kantusbackend.security.auth.dto.AuthRequest;
 import com.kantus.kantusbackend.security.auth.dto.AuthResponse;
 import com.kantus.kantusbackend.security.jwt.JwtUtil;
@@ -45,7 +47,7 @@ public class AuthServiceImpl implements IAuthService {
         String refreshToken = jwtUtil.generateRefreshToken(authentication);
 
         User user = userRepository.findByEmail(userDetails.getUsername())
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
         return new AuthResponse(
                 jwt,
@@ -60,11 +62,11 @@ public class AuthServiceImpl implements IAuthService {
     @Override
     public String refreshToken(String token) {
         if (!jwtUtil.validateToken(token)) {
-            throw new RuntimeException("Refresh token inválido o expirado");
+            throw new AuthException("Refresh token inválido o expirado");
         }
         String email = jwtUtil.getEmailFromJwt(token);
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
         CustomUserDetails userDetails = new CustomUserDetails(
                 user.getId(),
                 user.getEmail(),

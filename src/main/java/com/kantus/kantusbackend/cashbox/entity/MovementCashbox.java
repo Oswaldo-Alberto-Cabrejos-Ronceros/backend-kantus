@@ -27,29 +27,29 @@ public class MovementCashbox {
     @JoinColumn(name = "cashbox_id", nullable = false)
     private CashBox cashBox;
 
-    @Column(nullable = false)
-    private LocalDate dia;
+    @Column(name = "dia", nullable = false)
+    private LocalDate date;
 
-    @Column(nullable = false)
-    private LocalTime hora;
+    @Column(name = "hora", nullable = false)
+    private LocalTime time;
 
     @Column(name = "codigo_pedidos")
-    private String codigoPedidos;
+    private String orderCodes;
 
     @Column(name = "tipo_comprobante")
-    private String tipoComprobante;
+    private String receiptType;
 
-    /** Método de pago de la venta asociada (EFECTIVO, YAPE, TARJETA, MERCADO_PAGO). Null en movimientos manuales. */
+    /** Payment method of the associated sale (EFECTIVO, YAPE, TARJETA, MERCADO_PAGO). Null for manual movements. */
     @Column(name = "metodo_pago")
-    private String metodoPago;
+    private String paymentMethod;
 
-    @Column(nullable = false)
-    private String descripcion;
+    @Column(name = "descripcion", nullable = false)
+    private String description;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private MovementType tipo;
+    @Column(name = "tipo", nullable = false)
+    private MovementType type;
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal monto;
+    @Column(name = "monto", nullable = false, precision = 10, scale = 2)
+    private BigDecimal amount;
 }

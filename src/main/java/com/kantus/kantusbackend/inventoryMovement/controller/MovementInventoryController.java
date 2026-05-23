@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 
+// Future: /api/v1/inventory-movements
 @RestController
 @RequestMapping("/api/inventory-movements")
 public class MovementInventoryController {

@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.supplier.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,10 +12,20 @@ import lombok.Setter;
 @NoArgsConstructor
 public class SupplierResponse {
     private Integer id;
-    private String nombre;
+
+    @JsonProperty("nombre")
+    private String name;
+
     private String ruc;
-    private String contacto;
+
+    @JsonProperty("contacto")
+    private String contact;
+
     private String email;
-    private String telefono;
-    private Boolean estado;
+
+    @JsonProperty("telefono")
+    private String phone;
+
+    @JsonProperty("estado")
+    private Boolean status;
 }

@@ -1,17 +1,20 @@
 package com.kantus.kantusbackend.order.service;
 
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
-import com.kantus.kantusbackend.order.dto.*;
+import com.kantus.kantusbackend.order.dto.OrderDeliveryDto;
+import com.kantus.kantusbackend.order.dto.OrderRequest;
+import com.kantus.kantusbackend.order.dto.OrderResponse;
 import com.kantus.kantusbackend.order.entity.Order;
 import com.kantus.kantusbackend.order.entity.OrderItem;
 import com.kantus.kantusbackend.order.enums.OrderStatus;
 import com.kantus.kantusbackend.order.enums.OrderType;
+import com.kantus.kantusbackend.order.dto.OrderItemRequest;
 import com.kantus.kantusbackend.order.mapper.OrderMapper;
 import com.kantus.kantusbackend.order.repository.OrderRepository;
 import com.kantus.kantusbackend.product.entity.Product;
-import com.kantus.kantusbackend.product.repository.ProductRepository;
+import com.kantus.kantusbackend.product.service.IProductService;
 import com.kantus.kantusbackend.table.entity.RestaurantTable;
-import com.kantus.kantusbackend.table.repository.RestaurantTableRepository;
+import com.kantus.kantusbackend.table.service.IRestaurantTableService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -30,16 +33,16 @@ public class OrderServiceImpl implements IOrderService {
 
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
-    private final ProductRepository productRepository;
-    private final RestaurantTableRepository tableRepository;
+    private final IProductService productService;
+    private final IRestaurantTableService tableService;
 
     @Autowired
     public OrderServiceImpl(OrderRepository orderRepository, OrderMapper orderMapper,
-                            ProductRepository productRepository, RestaurantTableRepository tableRepository) {
+                            IProductService productService, IRestaurantTableService tableService) {
         this.orderRepository = orderRepository;
         this.orderMapper = orderMapper;
-        this.productRepository = productRepository;
-        this.tableRepository = tableRepository;
+        this.productService = productService;
+        this.tableService = tableService;
     }
 
     @Override
@@ -48,6 +51,13 @@ public class OrderServiceImpl implements IOrderService {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado"));
         return orderMapper.toResponse(order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Order getOrderEntityById(Integer id) {
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado"));
     }
 
     @Override
@@ -78,8 +88,7 @@ public class OrderServiceImpl implements IOrderService {
         order.setType(type);
         
         if (type == OrderType.SALON) {
-            RestaurantTable table = tableRepository.findById(request.getTableId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Mesa no encontrada"));
+            RestaurantTable table = tableService.getTableEntityById(request.getTableId());
             order.setTable(table);
             order.setPaymentMethod(request.getPaymentMethod());
         } else {
@@ -95,8 +104,7 @@ public class OrderServiceImpl implements IOrderService {
         List<OrderItem> items = new ArrayList<>();
 
         for (OrderItemRequest itemRequest : request.getItems()) {
-            Product product = productRepository.findById(itemRequest.getProductId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con ID: " + itemRequest.getProductId()));
+            Product product = productService.getProductEntityById(itemRequest.getProductId());
             
             OrderItem item = new OrderItem();
             item.setOrder(order);
@@ -126,42 +134,17 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderDeliveryDto> getDeliveryOrders(String statusStr) {
+    public Page<OrderDeliveryDto> getDeliveryOrders(String statusStr, int page, int size) {
         OrderStatus status = statusStr != null && !statusStr.isEmpty() ? OrderStatus.valueOf(statusStr.toUpperCase()) : null;
-        Pageable pageable = PageRequest.of(0, 100, Sort.by("createdAt").descending());
-        
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+
         Page<Order> orders;
         if (status != null) {
             orders = orderRepository.findByTypeAndStatus(OrderType.DELIVERY, status, pageable);
         } else {
             orders = orderRepository.findByType(OrderType.DELIVERY, pageable);
         }
-        
-        return orders.stream().map(order -> {
-            OrderDeliveryDto dto = new OrderDeliveryDto();
-            dto.setId(order.getId());
-            dto.setCode(order.getCode());
-            dto.setStatus(order.getStatus().name());
-            dto.setCustomerName(order.getCustomerName());
-            dto.setCustomerPhone(order.getCustomerPhone());
-            dto.setCustomerEmail(order.getCustomerEmail());
-            dto.setCustomerDni(order.getCustomerDni());
-            dto.setAddress(order.getLocation());
-            dto.setTotalPrice(order.getTotalPrice());
-            dto.setTime(order.getCreatedAt());
-            dto.setPaymentMethod(order.getPaymentMethod());
-            
-            List<OrderDeliveryItemDto> itemsDto = new ArrayList<>();
-            for (OrderItem item : order.getItems()) {
-                itemsDto.add(new OrderDeliveryItemDto(
-                        item.getProduct().getId(),
-                        item.getProduct().getName(),
-                        item.getPriceUnitary(),
-                        item.getQuantity()
-                ));
-            }
-            dto.setProducts(itemsDto);
-            return dto;
-        }).toList();
+
+        return orders.map(orderMapper::toDeliveryDto);
     }
 }

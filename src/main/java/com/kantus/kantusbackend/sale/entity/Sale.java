@@ -23,18 +23,18 @@ public class Sale {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, unique = true)
-    private String codigo;
+    @Column(nullable = false, unique = true, name = "codigo")
+    private String code;
 
-    @Column(nullable = false)
-    private LocalDateTime fecha;
+    @Column(nullable = false, name = "fecha")
+    private LocalDateTime date;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private PaymentMethod metodo;
+    @Column(nullable = false, name = "metodo")
+    private PaymentMethod paymentMethod;
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    private BigDecimal monto;
+    @Column(nullable = false, precision = 10, scale = 2, name = "monto")
+    private BigDecimal amount;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)

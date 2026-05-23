@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 
+// Future: /api/v1/sales
 @RestController
 @RequestMapping("/api/sales")
 public class SaleController {
@@ -27,13 +28,13 @@ public class SaleController {
 
     @GetMapping
     public Page<SaleResponse> getSales(
-            @RequestParam(required = false) PaymentMethod metodo,
+            @RequestParam(value = "metodo", required = false) PaymentMethod paymentMethod,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
-            @RequestParam(required = false) String codigo,
+            @RequestParam(value = "codigo", required = false) String code,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return saleService.searchSales(metodo, startDate, endDate, codigo, page, size);
+        return saleService.searchSales(paymentMethod, startDate, endDate, code, page, size);
     }
 
     @GetMapping("/{id}")

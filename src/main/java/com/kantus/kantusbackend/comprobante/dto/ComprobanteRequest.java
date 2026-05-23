@@ -1,8 +1,6 @@
 package com.kantus.kantusbackend.comprobante.dto;
 
 import com.kantus.kantusbackend.comprobante.enums.ComprobanteType;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,6 +9,9 @@ import lombok.Setter;
 /**
  * Datos del comprobante enviados desde el frontend al momento de cobrar.
  * Se embebe dentro de SaleRequest (campo opcional).
+ *
+ * Todos los campos son opcionales: si están vacíos/null, el backend usa
+ * valores por defecto (BOLETA / "Público General" / "00000000").
  */
 @Getter
 @Setter
@@ -18,13 +19,12 @@ import lombok.Setter;
 @NoArgsConstructor
 public class ComprobanteRequest {
 
-    @NotNull
+    /** Por defecto BOLETA; poner FACTURA solo si el cliente proporciona RUC. */
     private ComprobanteType tipo;
 
-    @NotBlank
+    /** Nombre del cliente — null/vacío → "Público General" */
     private String clienteNombre;
 
-    /** DNI para BOLETA, RUC para FACTURA */
-    @NotBlank
+    /** DNI (BOLETA) o RUC (FACTURA) — null/vacío → "00000000" */
     private String clienteDocumento;
 }

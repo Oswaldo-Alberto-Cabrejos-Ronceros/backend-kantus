@@ -80,6 +80,13 @@ public class RestaurantTableServiceImpl implements IRestaurantTableService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public RestaurantTable getTableEntityById(Integer id) {
+        return tableRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Mesa no encontrada"));
+    }
+
+    @Override
     @Transactional
     public void activateTable(Integer id) {
         RestaurantTable table = tableRepository.findById(id).orElseThrow();

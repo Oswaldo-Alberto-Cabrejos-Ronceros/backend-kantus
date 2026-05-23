@@ -87,21 +87,10 @@ public class EmployeeServiceImpl implements IEmployeeService {
                 .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
 
         if (!employee.getDocumentNumber().equals(request.getDocumentNumber())) {
-
             personService.validateDocument(request.getDocumentNumber());
         }
 
-
-        employee.setName(request.getName());
-        employee.setLastname(request.getLastname());
-        employee.setDocumentType(request.getDocumentType());
-        employee.setDocumentNumber(request.getDocumentNumber());
-
-
-        employee.setPosition(request.getPosition());
-        employee.setContractType(request.getContractType());
-        employee.setWeeklyHours(request.getWeeklyHours());
-        employee.setHourlyWage(request.getHourlyWage());
+        employeeMapper.updateEntityFromRequest(request, employee);
 
         return employeeMapper.toResponse(employeeRepository.save(employee));
     }
@@ -109,7 +98,8 @@ public class EmployeeServiceImpl implements IEmployeeService {
     @Override
     @Transactional
     public void activateEmployee(Long id) {
-        Employee employee = employeeRepository.findById(id).orElseThrow();
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
         employee.setStatus(true);
         employeeRepository.save(employee);
     }
@@ -117,7 +107,8 @@ public class EmployeeServiceImpl implements IEmployeeService {
     @Override
     @Transactional
     public void deactivateEmployee(Long id) {
-        Employee employee = employeeRepository.findById(id).orElseThrow();
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
         employee.setStatus(false);
         employeeRepository.save(employee);
     }

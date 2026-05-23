@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+// Future: /api/v1/dashboard
 @RestController
 @RequestMapping("/api/dashboard")
 public class DashboardController {

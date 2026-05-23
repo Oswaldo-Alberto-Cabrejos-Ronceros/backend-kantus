@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 
+// Future: /api/v1/auth
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

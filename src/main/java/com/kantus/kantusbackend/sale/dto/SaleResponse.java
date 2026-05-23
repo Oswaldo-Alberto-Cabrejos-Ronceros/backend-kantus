@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.sale.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.kantus.kantusbackend.sale.enums.PaymentMethod;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,12 +16,22 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class SaleResponse {
     private Integer id;
-    private String codigo;
-    private LocalDateTime fecha;
-    private PaymentMethod metodo;
-    private BigDecimal monto;
+
+    @JsonProperty("codigo")
+    private String code;
+
+    @JsonProperty("fecha")
+    private LocalDateTime date;
+
+    @JsonProperty("metodo")
+    private PaymentMethod paymentMethod;
+
+    @JsonProperty("monto")
+    private BigDecimal amount;
+
     private Integer orderId;
     private String orderCode;
+
     /** ID del comprobante generado (null si no se solicitó) */
     private Integer comprobanteId;
 }
