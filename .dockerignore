@@ -1,0 +1,22 @@
+# IDEs and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Build files
+target/
+*.class
+
+# Git
+.git/
+.gitattributes
+.gitignore
+
+# SQL and local scripts
+*.sql
+
+# Docker files
+Dockerfile
+.dockerignore
