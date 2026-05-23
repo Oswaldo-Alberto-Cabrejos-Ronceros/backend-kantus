@@ -17,7 +17,7 @@ public interface RestaurantTableRepository extends JpaRepository<RestaurantTable
     @Query("SELECT new com.kantus.kantusbackend.table.dto.RestaurantTableResponse(t.id, t.name, t.occupied, t.qrUrl, t.capacity, t.status) FROM RestaurantTable t WHERE t.id = :id")
     Optional<RestaurantTableResponse> findRestaurantTableResponseById(@Param("id") Integer id);
 
-    @Query("SELECT new com.kantus.kantusbackend.table.dto.RestaurantTableResponse(t.id, t.name, t.occupied, t.qrUrl, t.capacity, t.status) FROM RestaurantTable t")
+    @Query("SELECT new com.kantus.kantusbackend.table.dto.RestaurantTableResponse(t.id, t.name, t.occupied, t.qrUrl, t.capacity, t.status) FROM RestaurantTable t ORDER BY t.id ASC")
     List<RestaurantTableResponse> findAllRestaurantTableResponse();
 
     @Query("SELECT new com.kantus.kantusbackend.table.dto.RestaurantTableResponse(t.id, t.name, t.occupied, t.qrUrl, t.capacity, t.status) " +

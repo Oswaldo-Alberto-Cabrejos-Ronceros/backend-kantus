@@ -18,4 +18,5 @@ public interface IRestaurantTableService {
     void deactivateTable(Integer id);
     void occupyTable(Integer id);
     void freeTable(Integer id);
+    void deleteTable(Integer id);
 }
