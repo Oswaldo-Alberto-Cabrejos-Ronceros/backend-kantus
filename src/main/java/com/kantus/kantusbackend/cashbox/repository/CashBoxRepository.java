@@ -18,6 +18,9 @@ public interface CashBoxRepository extends JpaRepository<CashBox, Integer> {
 
     Optional<CashBox> findFirstByEmployeeIdOrderByOpeningTimeDesc(Long employeeId);
 
+    /** Devuelve la caja abierta más reciente (útil para delivery donde no hay caja propia). */
+    Optional<CashBox> findFirstByStatusOrderByOpeningTimeDesc(CashBoxStatus status);
+
     Page<CashBox> findByEmployeeId(Long employeeId, Pageable pageable);
 
     @Query("SELECT c FROM CashBox c " +

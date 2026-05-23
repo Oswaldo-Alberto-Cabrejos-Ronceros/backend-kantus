@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.supplier.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -13,18 +14,21 @@ import lombok.Setter;
 @NoArgsConstructor
 public class SupplierRequest {
     @NotBlank
-    private String nombre;
+    @JsonProperty("nombre")
+    private String name;
 
     @NotBlank
     private String ruc;
 
     @NotBlank
-    private String contacto;
+    @JsonProperty("contacto")
+    private String contact;
 
     @NotBlank
     @Email
     private String email;
 
     @NotBlank
-    private String telefono;
+    @JsonProperty("telefono")
+    private String phone;
 }

@@ -29,10 +29,10 @@ public class JwtUtil {
     //inicializamos key
 
     @Value("${jwt.expiration}")
-    private int jwtExpirationMs;
+    private long jwtExpirationMs;
 
     @Value("${jwt.expiration.refresh}")
-    private int refreshExpirationMs;
+    private long refreshExpirationMs;
 
     @PostConstruct
     public void init() {

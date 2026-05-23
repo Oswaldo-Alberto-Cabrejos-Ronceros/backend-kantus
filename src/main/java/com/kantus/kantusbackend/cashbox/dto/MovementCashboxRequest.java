@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.cashbox.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.kantus.kantusbackend.cashbox.enums.MovementType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,17 +20,22 @@ public class MovementCashboxRequest {
     @NotNull
     private Integer cashBoxId;
 
-    private String codigoPedidos;
-    
-    private String tipoComprobante;
+    @JsonProperty("codigoPedidos")
+    private String orderCodes;
+
+    @JsonProperty("tipoComprobante")
+    private String receiptType;
 
     @NotBlank
-    private String descripcion;
+    @JsonProperty("descripcion")
+    private String description;
 
     @NotNull
-    private MovementType tipo;
+    @JsonProperty("tipo")
+    private MovementType type;
 
     @NotNull
     @Positive
-    private BigDecimal monto;
+    @JsonProperty("monto")
+    private BigDecimal amount;
 }

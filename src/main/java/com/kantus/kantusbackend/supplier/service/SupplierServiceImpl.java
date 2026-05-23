@@ -44,9 +44,9 @@ public class SupplierServiceImpl implements ISupplierService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<SupplierResponse> searchSuppliers(String nombre, Boolean estado, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("nombre").ascending());
-        return supplierRepository.findSuppliersWithFilters(nombre, estado, pageable);
+    public Page<SupplierResponse> searchSuppliers(String name, Boolean status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
+        return supplierRepository.findSuppliersWithFilters(name, status, pageable);
     }
 
     @Override
@@ -57,7 +57,7 @@ public class SupplierServiceImpl implements ISupplierService {
         }
 
         Supplier supplier = supplierMapper.toEntity(request);
-        supplier.setEstado(true); // Default status
+        supplier.setStatus(true);
         return supplierMapper.toResponse(supplierRepository.save(supplier));
     }
 
@@ -71,11 +71,11 @@ public class SupplierServiceImpl implements ISupplierService {
             throw new DuplicateResourceException("El RUC ya está registrado");
         }
 
-        supplier.setNombre(request.getNombre());
+        supplier.setName(request.getName());
         supplier.setRuc(request.getRuc());
-        supplier.setContacto(request.getContacto());
+        supplier.setContact(request.getContact());
         supplier.setEmail(request.getEmail());
-        supplier.setTelefono(request.getTelefono());
+        supplier.setPhone(request.getPhone());
 
         return supplierMapper.toResponse(supplierRepository.save(supplier));
     }
@@ -83,16 +83,18 @@ public class SupplierServiceImpl implements ISupplierService {
     @Override
     @Transactional
     public void activateSupplier(Integer id) {
-        Supplier supplier = supplierRepository.findById(id).orElseThrow();
-        supplier.setEstado(true);
+        Supplier supplier = supplierRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Proveedor no encontrado"));
+        supplier.setStatus(true);
         supplierRepository.save(supplier);
     }
 
     @Override
     @Transactional
     public void deactivateSupplier(Integer id) {
-        Supplier supplier = supplierRepository.findById(id).orElseThrow();
-        supplier.setEstado(false);
+        Supplier supplier = supplierRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Proveedor no encontrado"));
+        supplier.setStatus(false);
         supplierRepository.save(supplier);
     }
 }

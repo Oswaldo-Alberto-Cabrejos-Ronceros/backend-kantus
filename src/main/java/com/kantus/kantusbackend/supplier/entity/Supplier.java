@@ -19,21 +19,21 @@ public class Supplier extends Auditable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false)
-    private String nombre;
+    @Column(name = "nombre", nullable = false)
+    private String name;
 
     @Column(nullable = false, unique = true)
     private String ruc;
 
-    @Column(nullable = false)
-    private String contacto;
+    @Column(name = "contacto", nullable = false)
+    private String contact;
 
     @Column(nullable = false)
     private String email;
 
-    @Column(nullable = false)
-    private String telefono;
+    @Column(name = "telefono", nullable = false)
+    private String phone;
 
-    @Column(nullable = false)
-    private Boolean estado;
+    @Column(name = "estado", nullable = false)
+    private Boolean status;
 }

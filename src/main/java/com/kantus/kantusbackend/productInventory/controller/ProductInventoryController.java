@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// Future: /api/v1/products-inventory
 @RestController
 @RequestMapping("/api/products-inventory")
 public class ProductInventoryController {

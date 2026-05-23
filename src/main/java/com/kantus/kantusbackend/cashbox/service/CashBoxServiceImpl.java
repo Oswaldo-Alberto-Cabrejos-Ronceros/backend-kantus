@@ -13,10 +13,10 @@ import com.kantus.kantusbackend.cashbox.mapper.CashBoxMapper;
 import com.kantus.kantusbackend.cashbox.repository.CashBoxRepository;
 import com.kantus.kantusbackend.cashbox.repository.MovementCashboxRepository;
 import com.kantus.kantusbackend.config.exception.BusinessLogicException;
-import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
 import com.kantus.kantusbackend.employee.entity.Employee;
 import com.kantus.kantusbackend.employee.repository.EmployeeRepository;
+import com.kantus.kantusbackend.sale.enums.PaymentMethod;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -102,7 +102,7 @@ public class CashBoxServiceImpl implements ICashBoxService {
                 .orElseThrow(() -> new ResourceNotFoundException("Caja no encontrada"));
 
         if (cashBox.getStatus() == CashBoxStatus.CERRADA) {
-            throw new IllegalStateException("La caja ya está cerrada");
+            throw new BusinessLogicException("La caja ya está cerrada");
         }
 
         cashBox.setStatus(CashBoxStatus.CERRADA);
@@ -121,18 +121,18 @@ public class CashBoxServiceImpl implements ICashBoxService {
                 .orElseThrow(() -> new ResourceNotFoundException("Caja no encontrada"));
 
         if (cashBox.getStatus() == CashBoxStatus.CERRADA) {
-            throw new IllegalStateException("No se pueden agregar movimientos a una caja cerrada");
+            throw new BusinessLogicException("No se pueden agregar movimientos a una caja cerrada");
         }
 
         MovementCashbox movement = cashBoxMapper.toEntity(request);
         movement.setCashBox(cashBox);
-        movement.setDia(LocalDate.now());
-        movement.setHora(LocalTime.now());
+        movement.setDate(LocalDate.now());
+        movement.setTime(LocalTime.now());
 
-        if (movement.getTipo() == MovementType.INGRESO) {
-            cashBox.setCurrentBalance(cashBox.getCurrentBalance().add(movement.getMonto()));
+        if (movement.getType() == MovementType.INGRESO) {
+            cashBox.setCurrentBalance(cashBox.getCurrentBalance().add(movement.getAmount()));
         } else {
-            cashBox.setCurrentBalance(cashBox.getCurrentBalance().subtract(movement.getMonto()));
+            cashBox.setCurrentBalance(cashBox.getCurrentBalance().subtract(movement.getAmount()));
         }
 
         cashBoxRepository.save(cashBox);
@@ -158,9 +158,6 @@ public class CashBoxServiceImpl implements ICashBoxService {
     @Override
     @Transactional(readOnly = true)
     public CashBoxResponse getLatestCashBoxByEmployeeId(Long employeeId) {
-        if (!employeeRepository.existsById(employeeId)) {
-            throw new ResourceNotFoundException("Empleado no encontrado");
-        }
         CashBox cashBox = cashBoxRepository.findFirstByEmployeeIdOrderByOpeningTimeDesc(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró ninguna caja para este empleado"));
         return cashBoxMapper.toResponse(cashBox);
@@ -169,11 +166,71 @@ public class CashBoxServiceImpl implements ICashBoxService {
     @Override
     @Transactional(readOnly = true)
     public Page<CashBoxResponse> getCashBoxesByEmployeeIdPaginated(Long employeeId, int page, int size) {
-        if (!employeeRepository.existsById(employeeId)) {
-            throw new ResourceNotFoundException("Empleado no encontrado");
-        }
         Pageable pageable = PageRequest.of(page, size, Sort.by("openingTime").descending());
         return cashBoxRepository.findByEmployeeId(employeeId, pageable)
                 .map(cashBoxMapper::toResponse);
+    }
+
+    @Override
+    @Transactional
+    public void registerSalePayment(Integer cashBoxId, BigDecimal saleAmount, PaymentMethod paymentMethod,
+                                    BigDecimal amountReceived, String orderCode, String cobradoPor) {
+        CashBox cashBox = cashBoxRepository.findById(cashBoxId)
+                .orElseThrow(() -> new ResourceNotFoundException("Caja no encontrada"));
+
+        if (cashBox.getStatus() == CashBoxStatus.CERRADA) {
+            throw new BusinessLogicException("La caja está cerrada. No se puede registrar la venta.");
+        }
+
+        MovementCashbox movement = new MovementCashbox();
+        movement.setCashBox(cashBox);
+        movement.setDate(LocalDate.now());
+        movement.setTime(LocalTime.now());
+        movement.setType(MovementType.INGRESO);
+        movement.setAmount(saleAmount);
+        movement.setPaymentMethod(paymentMethod.name());
+        movement.setDescription("Venta cobrada por " + cobradoPor + " - Pedido " + orderCode);
+        movement.setOrderCodes(orderCode);
+        movementRepository.save(movement);
+
+        boolean isEfectivo = paymentMethod == PaymentMethod.EFECTIVO;
+
+        if (isEfectivo) {
+            BigDecimal newBalance = cashBox.getCurrentBalance().add(saleAmount);
+
+            if (amountReceived != null && amountReceived.compareTo(saleAmount) > 0) {
+                BigDecimal vuelto = amountReceived.subtract(saleAmount);
+
+                MovementCashbox vueltoMovement = new MovementCashbox();
+                vueltoMovement.setCashBox(cashBox);
+                vueltoMovement.setDate(LocalDate.now());
+                vueltoMovement.setTime(LocalTime.now());
+                vueltoMovement.setType(MovementType.EGRESO);
+                vueltoMovement.setAmount(vuelto);
+                vueltoMovement.setDescription("Vuelto entregado por " + cobradoPor + " - Pedido " + orderCode
+                        + " (declaró recibir S/ " + amountReceived + ")");
+                vueltoMovement.setOrderCodes(orderCode);
+                movementRepository.save(vueltoMovement);
+
+                newBalance = newBalance.subtract(vuelto);
+            }
+            cashBox.setCurrentBalance(newBalance);
+        } else {
+            BigDecimal currentDigital = cashBox.getDigitalBalance() != null
+                    ? cashBox.getDigitalBalance()
+                    : BigDecimal.ZERO;
+            cashBox.setDigitalBalance(currentDigital.add(saleAmount));
+        }
+
+        cashBox.setCollectedSales(cashBox.getCollectedSales().add(saleAmount));
+        cashBoxRepository.save(cashBox);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Integer findActiveCashBoxId() {
+        return cashBoxRepository.findFirstByStatusOrderByOpeningTimeDesc(CashBoxStatus.ABIERTA)
+                .map(CashBox::getId)
+                .orElseThrow(() -> new BusinessLogicException("No hay ninguna caja abierta. Abre una caja antes de registrar ventas."));
     }
 }

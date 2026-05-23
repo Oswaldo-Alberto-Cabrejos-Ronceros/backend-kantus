@@ -6,8 +6,10 @@ import com.kantus.kantusbackend.cashbox.dto.CloseCashboxRequest;
 import com.kantus.kantusbackend.cashbox.dto.MovementCashboxRequest;
 import com.kantus.kantusbackend.cashbox.dto.MovementCashboxResponse;
 import com.kantus.kantusbackend.cashbox.enums.CashBoxStatus;
+import com.kantus.kantusbackend.sale.enums.PaymentMethod;
 import org.springframework.data.domain.Page;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -22,4 +24,10 @@ public interface ICashBoxService {
     MovementCashboxResponse addMovement(MovementCashboxRequest request);
     List<MovementCashboxResponse> getMovementsByCashBoxId(Integer cashBoxId);
     Page<MovementCashboxResponse> getMovementsByCashBoxIdPaginated(Integer cashBoxId, int page, int size);
+
+    void registerSalePayment(Integer cashBoxId, BigDecimal saleAmount, PaymentMethod paymentMethod,
+                             BigDecimal amountReceived, String orderCode, String cobradoPor);
+
+    /** Devuelve la ID de la primera caja con estado ABIERTA (más reciente). Útil para delivery. */
+    Integer findActiveCashBoxId();
 }

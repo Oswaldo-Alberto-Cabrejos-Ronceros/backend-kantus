@@ -4,23 +4,27 @@ import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
 import com.kantus.kantusbackend.employee.entity.Employee;
 import com.kantus.kantusbackend.person.entity.Person;
+import com.kantus.kantusbackend.security.session.entity.CustomUserDetails;
 import com.kantus.kantusbackend.user.dto.CreateUserDto;
 import com.kantus.kantusbackend.user.dto.UserRequest;
 import com.kantus.kantusbackend.user.dto.UserResponse;
 import com.kantus.kantusbackend.user.entity.User;
 import com.kantus.kantusbackend.user.mapper.UserMapper;
 import com.kantus.kantusbackend.user.repository.UserRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class UserServiceImpl implements IUserService {
 
@@ -122,5 +126,20 @@ public class UserServiceImpl implements IUserService {
 
         User savedUser = userRepository.save(user);
         return userMapper.toResponse(savedUser);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String getAuthenticatedUserFullName() {
+        try {
+            CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder
+                    .getContext().getAuthentication().getPrincipal();
+            return userRepository.findById(userDetails.getId())
+                    .map(u -> u.getPerson().getName() + " " + u.getPerson().getLastname())
+                    .orElse(userDetails.getUsername());
+        } catch (Exception e) {
+            log.error("No se pudo resolver el nombre del usuario autenticado para el registro financiero", e);
+            return "Desconocido";
+        }
     }
 }

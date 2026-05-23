@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.sale.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.kantus.kantusbackend.comprobante.dto.ComprobanteRequest;
 import com.kantus.kantusbackend.sale.enums.PaymentMethod;
 import jakarta.validation.constraints.NotNull;
@@ -19,14 +20,15 @@ public class SaleRequest {
     private Integer orderId;
 
     @NotNull
-    private PaymentMethod metodo;
+    @JsonProperty("metodo")
+    private PaymentMethod paymentMethod;
 
-    @NotNull
+    /** Opcional: si es null el backend busca la caja abierta activa. */
     private Integer cashBoxId;
 
     // Solo se usa cuando metodo == EFECTIVO; representa cuánto entregó el cliente
     private BigDecimal amountReceived;
 
-    // Opcional: si el cliente quiere comprobante (boleta/factura)
+    /** Datos opcionales del cliente para la boleta (siempre se genera una). */
     private ComprobanteRequest comprobante;
 }

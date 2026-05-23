@@ -9,7 +9,7 @@ import java.util.List;
 public interface ISupplierService {
     SupplierResponse getSupplierById(Integer id);
     List<SupplierResponse> getAllSuppliers();
-    Page<SupplierResponse> searchSuppliers(String nombre, Boolean estado, int page, int size);
+    Page<SupplierResponse> searchSuppliers(String name, Boolean status, int page, int size);
     SupplierResponse createSupplier(SupplierRequest request);
     SupplierResponse updateSupplier(Integer id, SupplierRequest request);
     void activateSupplier(Integer id);

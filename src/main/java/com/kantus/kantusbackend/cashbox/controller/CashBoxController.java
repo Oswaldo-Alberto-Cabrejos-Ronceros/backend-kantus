@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 
+// Future: /api/v1/cashboxes
 @RestController
 @RequestMapping("/api/cashboxes")
 public class CashBoxController {

@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.sale.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,10 +15,20 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class SaleSummaryDto {
     private Integer id;
-    private String cliente;
-    private LocalDateTime fecha;
+
+    @JsonProperty("cliente")
+    private String customerName;
+
+    @JsonProperty("fecha")
+    private LocalDateTime date;
+
     private BigDecimal total;
-    private String estado;
-    private String metodoPago;
+
+    @JsonProperty("estado")
+    private String status;
+
+    @JsonProperty("metodoPago")
+    private String paymentMethod;
+
     private Integer orderId;
 }

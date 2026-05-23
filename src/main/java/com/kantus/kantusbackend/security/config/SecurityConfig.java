@@ -102,17 +102,18 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.GET, "/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO", "MOZO")
                             .requestMatchers(HttpMethod.POST, "/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO")
                             .requestMatchers(HttpMethod.PATCH, "/api/cashboxes/**").hasAnyRole("ADMIN", "CAJERO")
-                            // Sales
-                            .requestMatchers("/api/sales/**").hasAnyRole("ADMIN", "CAJERO", "MOZO")
+                            // Sales (DELIVERY puede cobrar entregas)
+                            .requestMatchers("/api/sales/**").hasAnyRole("ADMIN", "CAJERO", "MOZO", "DELIVERY")
                             // Comprobantes — las vistas HTML son públicas (el mozo las comparte con el cliente)
                             .requestMatchers(HttpMethod.GET, "/api/comprobantes/*/view").permitAll()
                             .requestMatchers(HttpMethod.GET, "/api/comprobantes/by-order/*/view").permitAll()
-                            .requestMatchers("/api/comprobantes/**").hasAnyRole("ADMIN", "CAJERO", "MOZO")
+                            .requestMatchers("/api/comprobantes/**").hasAnyRole("ADMIN", "CAJERO", "MOZO", "DELIVERY")
                             // Dashboard
                             .requestMatchers("/api/dashboard/**").hasAnyRole("ADMIN", "CAJERO")
-                            // Orders
-                            //.requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "MOZO", "CAJERO", "COCINERO", "DELIVERY")
-                            .requestMatchers("/api/orders/**").permitAll()
+                            // Orders — POST y GET son públicos (el frontend cliente crea pedidos sin auth)
+                            .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/orders/**").permitAll()
+                            .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "MOZO", "CAJERO", "COCINERO", "DELIVERY")
                             // Any other request must be authenticated
                             .anyRequest().authenticated();
                 })

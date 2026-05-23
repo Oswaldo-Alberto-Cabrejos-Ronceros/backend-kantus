@@ -13,17 +13,17 @@ import java.time.LocalDateTime;
 public interface SaleRepository extends JpaRepository<Sale, Integer> {
 
     @Query("SELECT s FROM Sale s " +
-            "WHERE (:metodo IS NULL OR s.metodo = :metodo) " +
-            "AND (cast(:startDate as timestamp) IS NULL OR s.fecha >= :startDate) " +
-            "AND (cast(:endDate as timestamp) IS NULL OR s.fecha <= :endDate) " +
-            "AND (cast(:codigo as string) IS NULL OR LOWER(s.codigo) LIKE LOWER(CONCAT('%', cast(:codigo as string), '%')))")
+            "WHERE (:paymentMethod IS NULL OR s.paymentMethod = :paymentMethod) " +
+            "AND (cast(:startDate as timestamp) IS NULL OR s.date >= :startDate) " +
+            "AND (cast(:endDate as timestamp) IS NULL OR s.date <= :endDate) " +
+            "AND (cast(:code as string) IS NULL OR LOWER(s.code) LIKE LOWER(CONCAT('%', cast(:code as string), '%')))")
     Page<Sale> findSalesWithFilters(
-            @Param("metodo") PaymentMethod metodo,
+            @Param("paymentMethod") PaymentMethod paymentMethod,
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate,
-            @Param("codigo") String codigo,
+            @Param("code") String code,
             Pageable pageable
     );
 
-    Page<Sale> findAllByOrderByFechaDesc(Pageable pageable);
+    Page<Sale> findAllByOrderByDateDesc(Pageable pageable);
 }

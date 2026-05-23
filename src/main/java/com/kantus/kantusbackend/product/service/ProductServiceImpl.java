@@ -131,6 +131,12 @@ public class ProductServiceImpl implements IProductService {
 
     @Override
     @Transactional(readOnly = true)
+    public Product getProductEntityById(Integer id) {
+        return findProductByIdOrThrow(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<ProductTopDto> getTopProducts(Integer limit) {
         Pageable pageable = PageRequest.of(0, limit);
         return orderRepository.findTopProducts(OrderStatus.ENTREGADO, pageable);

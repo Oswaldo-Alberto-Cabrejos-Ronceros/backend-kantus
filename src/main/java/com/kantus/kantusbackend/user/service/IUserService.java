@@ -18,4 +18,5 @@ public interface IUserService {
     void activateUser(Long id);
     void deactivateUser(Long id);
     UserResponse createUser(CreateUserDto dto);
+    String getAuthenticatedUserFullName();
 }

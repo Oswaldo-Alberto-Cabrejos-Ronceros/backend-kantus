@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+// Future: /api/v1/comprobantes
 @RestController
 @RequestMapping("/api/comprobantes")
 public class ComprobanteController {

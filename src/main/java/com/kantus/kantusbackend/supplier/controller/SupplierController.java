@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// Future: /api/v1/suppliers
 @RestController
 @RequestMapping("/api/suppliers")
 public class SupplierController {
@@ -29,11 +30,11 @@ public class SupplierController {
 
     @GetMapping("/search")
     public Page<SupplierResponse> searchSuppliers(
-            @RequestParam(required = false) String nombre,
-            @RequestParam(required = false) Boolean estado,
+            @RequestParam(value = "nombre", required = false) String name,
+            @RequestParam(value = "estado", required = false) Boolean status,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return supplierService.searchSuppliers(nombre, estado, page, size);
+        return supplierService.searchSuppliers(name, status, page, size);
     }
 
     @GetMapping("/{id}")

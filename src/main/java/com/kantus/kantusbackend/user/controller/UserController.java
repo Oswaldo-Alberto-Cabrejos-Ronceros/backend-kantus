@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// Future: /api/v1/users
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
