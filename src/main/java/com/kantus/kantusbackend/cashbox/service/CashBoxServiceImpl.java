@@ -182,33 +182,39 @@ public class CashBoxServiceImpl implements ICashBoxService {
             throw new BusinessLogicException("La caja está cerrada. No se puede registrar la venta.");
         }
 
+        boolean isEfectivo = paymentMethod == PaymentMethod.EFECTIVO;
+        boolean hasVuelto = isEfectivo && amountReceived != null && amountReceived.compareTo(saleAmount) > 0;
+        BigDecimal vuelto = hasVuelto ? amountReceived.subtract(saleAmount) : BigDecimal.ZERO;
+
+        // INGRESO registra lo que físicamente entró en caja:
+        //   · Efectivo con vuelto: amountReceived (ej. S/ 100)
+        //   · Efectivo exacto o sin dato: saleAmount (ej. S/ 92)
+        //   · Digital: saleAmount (va a digitalBalance, no currentBalance)
+        BigDecimal ingresoAmount = (isEfectivo && amountReceived != null) ? amountReceived : saleAmount;
+
         MovementCashbox movement = new MovementCashbox();
         movement.setCashBox(cashBox);
         movement.setDate(LocalDate.now());
         movement.setTime(LocalTime.now());
         movement.setType(MovementType.INGRESO);
-        movement.setAmount(saleAmount);
+        movement.setAmount(ingresoAmount);
         movement.setPaymentMethod(paymentMethod.name());
         movement.setDescription("Venta cobrada por " + cobradoPor + " - Pedido " + orderCode);
         movement.setOrderCodes(orderCode);
         movementRepository.save(movement);
 
-        boolean isEfectivo = paymentMethod == PaymentMethod.EFECTIVO;
-
         if (isEfectivo) {
-            BigDecimal newBalance = cashBox.getCurrentBalance().add(saleAmount);
+            // currentBalance += ingresoAmount - vuelto = += saleAmount  (red neto correcto)
+            BigDecimal newBalance = cashBox.getCurrentBalance().add(ingresoAmount);
 
-            if (amountReceived != null && amountReceived.compareTo(saleAmount) > 0) {
-                BigDecimal vuelto = amountReceived.subtract(saleAmount);
-
+            if (hasVuelto) {
                 MovementCashbox vueltoMovement = new MovementCashbox();
                 vueltoMovement.setCashBox(cashBox);
                 vueltoMovement.setDate(LocalDate.now());
                 vueltoMovement.setTime(LocalTime.now());
                 vueltoMovement.setType(MovementType.EGRESO);
                 vueltoMovement.setAmount(vuelto);
-                vueltoMovement.setDescription("Vuelto entregado por " + cobradoPor + " - Pedido " + orderCode
-                        + " (declaró recibir S/ " + amountReceived + ")");
+                vueltoMovement.setDescription("Vuelto entregado por " + cobradoPor + " - Pedido " + orderCode);
                 vueltoMovement.setOrderCodes(orderCode);
                 movementRepository.save(vueltoMovement);
 

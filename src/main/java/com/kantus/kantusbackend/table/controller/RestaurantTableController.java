@@ -63,6 +63,12 @@ public class RestaurantTableController {
         tableService.deactivateTable(id);
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTable(@PathVariable Integer id) {
+        tableService.deleteTable(id);
+    }
+
     @PatchMapping("/{id}/occupy")
     public void occupyTable(@PathVariable Integer id) {
         tableService.occupyTable(id);

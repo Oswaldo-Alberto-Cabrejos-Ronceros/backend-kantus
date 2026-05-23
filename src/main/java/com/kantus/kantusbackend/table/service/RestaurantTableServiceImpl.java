@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.table.service;
 
+import com.kantus.kantusbackend.config.exception.BusinessLogicException;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
 import com.kantus.kantusbackend.table.dto.RestaurantTableRequest;
@@ -116,5 +117,16 @@ public class RestaurantTableServiceImpl implements IRestaurantTableService {
         RestaurantTable table = tableRepository.findById(id).orElseThrow();
         table.setOccupied(false);
         tableRepository.save(table);
+    }
+
+    @Override
+    @Transactional
+    public void deleteTable(Integer id) {
+        RestaurantTable table = tableRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Mesa no encontrada"));
+        if (table.isOccupied()) {
+            throw new BusinessLogicException("No se puede eliminar una mesa ocupada");
+        }
+        tableRepository.delete(table);
     }
 }
