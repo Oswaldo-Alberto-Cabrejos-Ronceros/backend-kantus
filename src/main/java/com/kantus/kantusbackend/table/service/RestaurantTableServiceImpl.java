@@ -124,7 +124,7 @@ public class RestaurantTableServiceImpl implements IRestaurantTableService {
     public void deleteTable(Integer id) {
         RestaurantTable table = tableRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Mesa no encontrada"));
-        if (table.isOccupied()) {
+        if (Boolean.TRUE.equals(table.getOccupied())) {
             throw new BusinessLogicException("No se puede eliminar una mesa ocupada");
         }
         tableRepository.delete(table);
