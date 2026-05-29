@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.inventoryMovement.controller;
 
+import com.kantus.kantusbackend.inventoryMovement.dto.InventoryReportResponse;
 import com.kantus.kantusbackend.inventoryMovement.dto.MovementInventoryRequest;
 import com.kantus.kantusbackend.inventoryMovement.dto.MovementInventoryResponse;
 import com.kantus.kantusbackend.inventoryMovement.enums.MovementTypeInventory;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 
-// Future: /api/v1/inventory-movements
 @RestController
 @RequestMapping("/api/inventory-movements")
 public class MovementInventoryController {
@@ -45,5 +45,10 @@ public class MovementInventoryController {
     @ResponseStatus(HttpStatus.CREATED)
     public MovementInventoryResponse addMovement(@Valid @RequestBody MovementInventoryRequest request) {
         return movementService.addMovement(request);
+    }
+
+    @GetMapping("/report")
+    public InventoryReportResponse getReport(@RequestParam(defaultValue = "weekly") String period) {
+        return movementService.generateReport(period);
     }
 }

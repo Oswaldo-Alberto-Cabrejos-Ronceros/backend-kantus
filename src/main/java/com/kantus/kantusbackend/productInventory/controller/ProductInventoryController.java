@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// Future: /api/v1/products-inventory
 @RestController
 @RequestMapping("/api/products-inventory")
 public class ProductInventoryController {
@@ -42,6 +41,26 @@ public class ProductInventoryController {
     public List<ProductInventoryResponse> getProductsInventoryByCategory(@PathVariable Integer categoryId) {
         return productInventoryService.getProductsInventoryByCategory(categoryId);
     }
+
+    // ===== ALERTAS =====
+
+    @GetMapping("/alerts/low-stock")
+    public List<ProductInventoryResponse> getLowStockProducts() {
+        return productInventoryService.getLowStockProducts();
+    }
+
+    @GetMapping("/alerts/expiring")
+    public List<ProductInventoryResponse> getExpiringSoonProducts(
+            @RequestParam(defaultValue = "7") int days) {
+        return productInventoryService.getExpiringSoonProducts(days);
+    }
+
+    @GetMapping("/alerts/expired")
+    public List<ProductInventoryResponse> getExpiredProducts() {
+        return productInventoryService.getExpiredProducts();
+    }
+
+    // ===== CRUD =====
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

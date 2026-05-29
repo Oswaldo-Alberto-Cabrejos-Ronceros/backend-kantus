@@ -31,8 +31,8 @@ public class AuthController {
     private void addCookie(HttpServletResponse response, String name, String value, int duration) {
         Cookie cookie = new Cookie(name, value);
         cookie.setHttpOnly(true);
-        cookie.setAttribute("SameSite", "None");
-        cookie.setSecure(true); // en produccion ira en true al trabajar en https
+        cookie.setAttribute("SameSite", "Lax");
+        cookie.setSecure(false); // en produccion ira en true al trabajar en https
         cookie.setPath("/");
         cookie.setMaxAge(duration);
         response.addCookie(cookie);
@@ -41,8 +41,8 @@ public class AuthController {
     private void deleteCookie(HttpServletResponse response, String name) {
         Cookie cookie = new Cookie(name, "");
         cookie.setHttpOnly(true);
-        cookie.setAttribute("SameSite", "None");
-        cookie.setSecure(true); // en produccion ira en true al trabajar en https
+        cookie.setAttribute("SameSite", "Lax");
+        cookie.setSecure(false); // en produccion ira en true al trabajar en https
         cookie.setPath("/");
         cookie.setMaxAge(0);
         response.addCookie(cookie);
