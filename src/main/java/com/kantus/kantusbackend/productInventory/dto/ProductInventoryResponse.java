@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -17,4 +19,9 @@ public class ProductInventoryResponse {
     private String categoryName;
     private Boolean status;
     private String unitary;
+    private Integer cantidad;
+    private Integer stockMinimo;
+    private LocalDate fechaVencimiento;
+    private Integer supplierId;
+    private String supplierName;
 }

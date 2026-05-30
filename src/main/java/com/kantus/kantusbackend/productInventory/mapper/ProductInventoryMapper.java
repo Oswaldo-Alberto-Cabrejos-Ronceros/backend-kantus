@@ -11,9 +11,12 @@ import org.mapstruct.ReportingPolicy;
 public interface ProductInventoryMapper {
 
     @Mapping(target = "categoryInventory", ignore = true)
+    @Mapping(target = "supplier", ignore = true)
     ProductInventory toEntity(ProductInventoryRequest request);
 
     @Mapping(source = "categoryInventory.id", target = "categoryId")
     @Mapping(source = "categoryInventory.name", target = "categoryName")
+    @Mapping(source = "supplier.id", target = "supplierId")
+    @Mapping(source = "supplier.name", target = "supplierName")
     ProductInventoryResponse toResponse(ProductInventory productInventory);
 }
