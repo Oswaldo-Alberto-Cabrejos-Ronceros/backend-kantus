@@ -82,4 +82,10 @@ public class ProductInventoryController {
     public void deactivateProductInventory(@PathVariable Integer id) {
         productInventoryService.deactivateProductInventory(id);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteProductInventory(@PathVariable Integer id) {
+        productInventoryService.deleteProductInventory(id);
+    }
 }

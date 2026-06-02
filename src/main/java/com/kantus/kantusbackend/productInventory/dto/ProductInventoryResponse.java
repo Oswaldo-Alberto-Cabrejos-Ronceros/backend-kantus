@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Getter
@@ -19,8 +20,10 @@ public class ProductInventoryResponse {
     private String categoryName;
     private Boolean status;
     private String unitary;
-    private Integer cantidad;
-    private Integer stockMinimo;
+    private BigDecimal cantidad;
+    private BigDecimal stockMinimo;
+    /** true si cantidad <= stockMinimo */
+    private Boolean stockBajo;
     private LocalDate fechaVencimiento;
     private Integer supplierId;
     private String supplierName;

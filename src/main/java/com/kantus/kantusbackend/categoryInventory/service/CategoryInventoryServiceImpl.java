@@ -5,8 +5,10 @@ import com.kantus.kantusbackend.categoryInventory.dto.CategoryInventoryResponse;
 import com.kantus.kantusbackend.categoryInventory.entity.CategoryInventory;
 import com.kantus.kantusbackend.categoryInventory.mapper.CategoryInventoryMapper;
 import com.kantus.kantusbackend.categoryInventory.repository.CategoryInventoryRepository;
+import com.kantus.kantusbackend.config.exception.BusinessLogicException;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
+import com.kantus.kantusbackend.productInventory.repository.ProductInventoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,11 +24,15 @@ public class CategoryInventoryServiceImpl implements ICategoryInventoryService {
 
     private final CategoryInventoryRepository categoryInventoryRepository;
     private final CategoryInventoryMapper categoryInventoryMapper;
+    private final ProductInventoryRepository productInventoryRepository;
 
     @Autowired
-    public CategoryInventoryServiceImpl(CategoryInventoryRepository categoryInventoryRepository, CategoryInventoryMapper categoryInventoryMapper) {
+    public CategoryInventoryServiceImpl(CategoryInventoryRepository categoryInventoryRepository,
+                                        CategoryInventoryMapper categoryInventoryMapper,
+                                        ProductInventoryRepository productInventoryRepository) {
         this.categoryInventoryRepository = categoryInventoryRepository;
         this.categoryInventoryMapper = categoryInventoryMapper;
+        this.productInventoryRepository = productInventoryRepository;
     }
 
     @Override
@@ -97,6 +103,17 @@ public class CategoryInventoryServiceImpl implements ICategoryInventoryService {
     @Transactional(readOnly = true)
     public boolean existsById(Integer id) {
         return categoryInventoryRepository.existsById(id);
+    }
+
+    @Override
+    @Transactional
+    public void deleteCategoryInventory(Integer id) {
+        CategoryInventory category = findCategoryInventoryByIdOrThrow(id);
+        if (productInventoryRepository.existsByCategoryInventory_Id(id)) {
+            throw new BusinessLogicException(
+                "No se puede eliminar la categoría '" + category.getName() + "' porque tiene insumos asignados. Reasignarlos primero.");
+        }
+        categoryInventoryRepository.delete(category);
     }
 
     private CategoryInventory findCategoryInventoryByIdOrThrow(Integer id) {

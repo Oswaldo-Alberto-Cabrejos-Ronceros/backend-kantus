@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Entity
 @Getter
 @Setter
@@ -36,11 +38,11 @@ public class ProductInventory extends Auditable {
     @Column(nullable = false)
     private String unitary;
 
-    @Column(nullable = false)
-    private Integer cantidad;
+    @Column(nullable = false, precision = 10, scale = 3)
+    private BigDecimal cantidad;
 
-    @Column(name = "stock_minimo", nullable = false)
-    private Integer stockMinimo;
+    @Column(name = "stock_minimo", nullable = false, precision = 10, scale = 3)
+    private BigDecimal stockMinimo;
 
     @Column(name = "fecha_vencimiento")
     private java.time.LocalDate fechaVencimiento;

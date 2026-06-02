@@ -15,6 +15,7 @@ public interface IProductInventoryService {
     ProductInventoryResponse updateProductInventory(Integer id, ProductInventoryRequest request);
     void activateProductInventory(Integer id);
     void deactivateProductInventory(Integer id);
+    void deleteProductInventory(Integer id);
     boolean existsById(Integer id);
     List<ProductInventoryResponse> getLowStockProducts();
     List<ProductInventoryResponse> getExpiringSoonProducts(int days);

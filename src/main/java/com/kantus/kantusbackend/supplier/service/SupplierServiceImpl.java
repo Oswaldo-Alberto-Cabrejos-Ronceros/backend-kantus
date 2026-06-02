@@ -1,7 +1,9 @@
 package com.kantus.kantusbackend.supplier.service;
 
+import com.kantus.kantusbackend.config.exception.BusinessLogicException;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
+import com.kantus.kantusbackend.productInventory.repository.ProductInventoryRepository;
 import com.kantus.kantusbackend.supplier.dto.SupplierRequest;
 import com.kantus.kantusbackend.supplier.dto.SupplierResponse;
 import com.kantus.kantusbackend.supplier.entity.Supplier;
@@ -22,11 +24,15 @@ public class SupplierServiceImpl implements ISupplierService {
 
     private final SupplierRepository supplierRepository;
     private final SupplierMapper supplierMapper;
+    private final ProductInventoryRepository productInventoryRepository;
 
     @Autowired
-    public SupplierServiceImpl(SupplierRepository supplierRepository, SupplierMapper supplierMapper) {
+    public SupplierServiceImpl(SupplierRepository supplierRepository,
+                               SupplierMapper supplierMapper,
+                               ProductInventoryRepository productInventoryRepository) {
         this.supplierRepository = supplierRepository;
         this.supplierMapper = supplierMapper;
+        this.productInventoryRepository = productInventoryRepository;
     }
 
     @Override
@@ -96,5 +102,17 @@ public class SupplierServiceImpl implements ISupplierService {
                 .orElseThrow(() -> new ResourceNotFoundException("Proveedor no encontrado"));
         supplier.setStatus(false);
         supplierRepository.save(supplier);
+    }
+
+    @Override
+    @Transactional
+    public void deleteSupplier(Integer id) {
+        Supplier supplier = supplierRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Proveedor no encontrado"));
+        if (productInventoryRepository.existsBySupplier_Id(id)) {
+            throw new BusinessLogicException(
+                "No se puede eliminar el proveedor '" + supplier.getName() + "' porque tiene insumos asignados. Reasignarlos primero.");
+        }
+        supplierRepository.delete(supplier);
     }
 }

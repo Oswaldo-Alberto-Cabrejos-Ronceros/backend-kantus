@@ -1,6 +1,6 @@
 package com.kantus.kantusbackend.productInventory.dto;
 
-import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Getter
@@ -32,14 +33,15 @@ public class ProductInventoryRequest {
     private String unitary;
 
     @NotNull(message = "La cantidad inicial es obligatoria")
-    @Min(value = 0, message = "La cantidad no puede ser negativa")
-    private Integer cantidad;
+    @DecimalMin(value = "0.0", message = "La cantidad no puede ser negativa")
+    private BigDecimal cantidad;
 
     @NotNull(message = "El stock mínimo es obligatorio")
-    @Min(value = 0, message = "El stock mínimo no puede ser negativo")
-    private Integer stockMinimo;
+    @DecimalMin(value = "0.0", message = "El stock mínimo no puede ser negativo")
+    private BigDecimal stockMinimo;
 
     private LocalDate fechaVencimiento;
 
+    @NotNull(message = "El proveedor es obligatorio")
     private Integer supplierId;
 }

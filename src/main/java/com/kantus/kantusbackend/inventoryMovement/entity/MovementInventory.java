@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -33,9 +34,13 @@ public class MovementInventory {
     @Column(nullable = false)
     private MovementTypeInventory tipo;
 
-    @Column(nullable = false)
-    private Integer cantidad;
+    @Column(nullable = false, precision = 10, scale = 3)
+    private BigDecimal cantidad;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String razon;
+
+    /** Solo se llena para movimientos SALIDA_VENTA — referencia a la venta que lo originó */
+    @Column(name = "sale_id", nullable = true)
+    private Integer saleId;
 }

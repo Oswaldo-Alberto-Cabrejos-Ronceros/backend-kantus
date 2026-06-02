@@ -58,4 +58,10 @@ public class CategoryInventoryController {
     public void deactivateCategoryInventory(@PathVariable Integer id) {
         categoryInventoryService.deactivateCategoryInventory(id);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCategoryInventory(@PathVariable Integer id) {
+        categoryInventoryService.deleteCategoryInventory(id);
+    }
 }

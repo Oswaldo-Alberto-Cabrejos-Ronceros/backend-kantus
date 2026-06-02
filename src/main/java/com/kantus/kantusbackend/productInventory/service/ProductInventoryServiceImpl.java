@@ -2,8 +2,10 @@ package com.kantus.kantusbackend.productInventory.service;
 
 import com.kantus.kantusbackend.categoryInventory.entity.CategoryInventory;
 import com.kantus.kantusbackend.categoryInventory.service.ICategoryInventoryService;
+import com.kantus.kantusbackend.config.exception.BusinessLogicException;
 import com.kantus.kantusbackend.config.exception.DuplicateResourceException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
+import com.kantus.kantusbackend.inventoryMovement.repository.MovementInventoryRepository;
 import com.kantus.kantusbackend.productInventory.dto.ProductInventoryRequest;
 import com.kantus.kantusbackend.productInventory.dto.ProductInventoryResponse;
 import com.kantus.kantusbackend.productInventory.entity.ProductInventory;
@@ -30,16 +32,19 @@ public class ProductInventoryServiceImpl implements IProductInventoryService {
     private final ProductInventoryMapper productInventoryMapper;
     private final ICategoryInventoryService categoryInventoryService;
     private final SupplierRepository supplierRepository;
+    private final MovementInventoryRepository movementInventoryRepository;
 
     @Autowired
     public ProductInventoryServiceImpl(ProductInventoryRepository productInventoryRepository,
                                        ProductInventoryMapper productInventoryMapper,
                                        ICategoryInventoryService categoryInventoryService,
-                                       SupplierRepository supplierRepository) {
+                                       SupplierRepository supplierRepository,
+                                       MovementInventoryRepository movementInventoryRepository) {
         this.productInventoryRepository = productInventoryRepository;
         this.productInventoryMapper = productInventoryMapper;
         this.categoryInventoryService = categoryInventoryService;
         this.supplierRepository = supplierRepository;
+        this.movementInventoryRepository = movementInventoryRepository;
     }
 
     @Override
@@ -49,14 +54,14 @@ public class ProductInventoryServiceImpl implements IProductInventoryService {
         if (product == null) {
             throw new ResourceNotFoundException("Producto de inventario no encontrado con id: " + id);
         }
-        return productInventoryMapper.toResponse(product);
+        return enrich(productInventoryMapper.toResponse(product), product);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ProductInventoryResponse> getAllProductsInventory() {
         return productInventoryRepository.findAllWithRelations().stream()
-                .map(productInventoryMapper::toResponse)
+                .map(p -> enrich(productInventoryMapper.toResponse(p), p))
                 .collect(Collectors.toList());
     }
 
@@ -65,7 +70,7 @@ public class ProductInventoryServiceImpl implements IProductInventoryService {
     public List<ProductInventoryResponse> getProductsInventoryByCategory(Integer categoryId) {
         categoryInventoryService.getCategoryInventoryById(categoryId);
         return productInventoryRepository.findByCategory(categoryId).stream()
-                .map(productInventoryMapper::toResponse)
+                .map(p -> enrich(productInventoryMapper.toResponse(p), p))
                 .collect(Collectors.toList());
     }
 
@@ -74,7 +79,7 @@ public class ProductInventoryServiceImpl implements IProductInventoryService {
     public Page<ProductInventoryResponse> searchProductsInventory(String name, Boolean status, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("name").ascending());
         return productInventoryRepository.findWithFilters(name, status, pageable)
-                .map(productInventoryMapper::toResponse);
+                .map(p -> enrich(productInventoryMapper.toResponse(p), p));
     }
 
     @Override
@@ -164,7 +169,7 @@ public class ProductInventoryServiceImpl implements IProductInventoryService {
     @Transactional(readOnly = true)
     public List<ProductInventoryResponse> getLowStockProducts() {
         return productInventoryRepository.findLowStock().stream()
-                .map(productInventoryMapper::toResponse)
+                .map(p -> enrich(productInventoryMapper.toResponse(p), p))
                 .collect(Collectors.toList());
     }
 
@@ -174,7 +179,7 @@ public class ProductInventoryServiceImpl implements IProductInventoryService {
         LocalDate today = LocalDate.now();
         LocalDate limitDate = today.plusDays(days);
         return productInventoryRepository.findExpiringSoon(today, limitDate).stream()
-                .map(productInventoryMapper::toResponse)
+                .map(p -> enrich(productInventoryMapper.toResponse(p), p))
                 .collect(Collectors.toList());
     }
 
@@ -182,12 +187,33 @@ public class ProductInventoryServiceImpl implements IProductInventoryService {
     @Transactional(readOnly = true)
     public List<ProductInventoryResponse> getExpiredProducts() {
         return productInventoryRepository.findExpired(LocalDate.now()).stream()
-                .map(productInventoryMapper::toResponse)
+                .map(p -> enrich(productInventoryMapper.toResponse(p), p))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public void deleteProductInventory(Integer id) {
+        ProductInventory product = findProductInventoryByIdOrThrow(id);
+        if (movementInventoryRepository.existsByProductInventory_Id(id)) {
+            throw new BusinessLogicException(
+                "No se puede eliminar '" + product.getName() + "' porque tiene movimientos registrados. Solo puede desactivarlo.");
+        }
+        productInventoryRepository.delete(product);
     }
 
     private ProductInventory findProductInventoryByIdOrThrow(Integer id) {
         return productInventoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Producto de inventario no encontrado con id: " + id));
+    }
+
+    /** Calcula stockBajo y lo inyecta en el response */
+    private ProductInventoryResponse enrich(ProductInventoryResponse res, ProductInventory entity) {
+        if (entity.getCantidad() != null && entity.getStockMinimo() != null) {
+            res.setStockBajo(entity.getCantidad().compareTo(entity.getStockMinimo()) <= 0);
+        } else {
+            res.setStockBajo(false);
+        }
+        return res;
     }
 }
