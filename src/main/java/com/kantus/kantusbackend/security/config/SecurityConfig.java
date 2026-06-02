@@ -52,6 +52,8 @@ public class SecurityConfig {
                             // Auth & Swagger/Docs
                             .requestMatchers(
                                     "/api/auth/**",
+                                    "/api/auth/forgot-password",
+                                    "/api/auth/reset-password",
                                     "/swagger-ui/**",
                                     "/v3/api-docs/**",
                                     "/api-docs/**",
@@ -80,6 +82,11 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.PATCH, "/api/suppliers/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PUT, "/api/suppliers/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.DELETE, "/api/suppliers/**").hasRole("ADMIN")
+                            // Recetas — solo ADMIN puede crear/editar/eliminar; COCINERO solo consulta
+                            .requestMatchers(HttpMethod.GET,    "/api/recipes/products-with-recipe").hasAnyRole("ADMIN", "COCINERO")
+                            .requestMatchers(HttpMethod.GET,    "/api/products/*/recipe").hasAnyRole("ADMIN", "COCINERO")
+                            .requestMatchers(HttpMethod.PUT,    "/api/products/*/recipe").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/products/*/recipe").hasRole("ADMIN")
                             // Products & Categories
                             .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
@@ -94,8 +101,12 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.PUT, "/api/tables/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PATCH, "/api/tables/**").hasAnyRole("ADMIN", "MOZO")
                             .requestMatchers(HttpMethod.DELETE, "/api/tables/**").hasRole("ADMIN")
-                            // Inventories 
-                            .requestMatchers("/api/products-inventory/**").hasRole("ADMIN")
+                            // Inventories — COCINERO necesita GET de insumos para configurar recetas
+                            .requestMatchers(HttpMethod.GET, "/api/products-inventory/**").hasAnyRole("ADMIN", "COCINERO")
+                            .requestMatchers(HttpMethod.POST, "/api/products-inventory/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/products-inventory/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/products-inventory/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/products-inventory/**").hasRole("ADMIN")
                             .requestMatchers("/api/categories-inventory/**").hasRole("ADMIN")
                             .requestMatchers("/api/inventory-movements/**").hasRole("ADMIN")
                             // Cashboxes - MOZO necesita GET para ver la caja activa al cobrar
@@ -108,6 +119,13 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.GET, "/api/comprobantes/*/view").permitAll()
                             .requestMatchers(HttpMethod.GET, "/api/comprobantes/by-order/*/view").permitAll()
                             .requestMatchers("/api/comprobantes/**").hasAnyRole("ADMIN", "CAJERO", "MOZO", "DELIVERY")
+                            // Service Requests
+                            .requestMatchers(HttpMethod.POST, "/api/service-requests").hasAnyRole("ADMIN", "COCINERO", "MOZO", "CAJERO", "DELIVERY")
+                            .requestMatchers(HttpMethod.GET, "/api/service-requests/my").hasAnyRole("ADMIN", "COCINERO", "MOZO", "CAJERO", "DELIVERY")
+                            .requestMatchers(HttpMethod.GET, "/api/service-requests/pending").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/service-requests").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/service-requests/*/approve").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/service-requests/*/reject").hasRole("ADMIN")
                             // Dashboard
                             .requestMatchers("/api/dashboard/**").hasAnyRole("ADMIN", "CAJERO")
                             // Orders — POST y GET son públicos (el frontend cliente crea pedidos sin auth)
