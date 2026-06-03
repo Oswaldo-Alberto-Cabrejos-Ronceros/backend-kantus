@@ -13,6 +13,8 @@ import java.util.List;
 public interface ProductInventoryRepository extends JpaRepository<ProductInventory, Integer> {
     boolean existsByName(String name);
     boolean existsById(Integer id);
+    boolean existsByCategoryInventory_Id(Integer categoryId);
+    boolean existsBySupplier_Id(Integer supplierId);
 
     @Query("SELECT p FROM ProductInventory p LEFT JOIN FETCH p.categoryInventory LEFT JOIN FETCH p.supplier WHERE p.id = :id")
     ProductInventory findProductInventoryWithRelationsById(@Param("id") Integer id);

@@ -14,4 +14,5 @@ public interface ISupplierService {
     SupplierResponse updateSupplier(Integer id, SupplierRequest request);
     void activateSupplier(Integer id);
     void deactivateSupplier(Integer id);
+    void deleteSupplier(Integer id);
 }

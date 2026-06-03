@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -18,6 +19,7 @@ public class MovementInventoryResponse {
     private String productInventoryName;
     private LocalDateTime fecha;
     private MovementTypeInventory tipo;
-    private Integer cantidad;
+    private BigDecimal cantidad;
     private String razon;
+    private Integer saleId;
 }

@@ -14,5 +14,6 @@ public interface ICategoryInventoryService {
     CategoryInventoryResponse updateCategoryInventory(Integer id, CategoryInventoryRequest request);
     void activateCategoryInventory(Integer id);
     void deactivateCategoryInventory(Integer id);
+    void deleteCategoryInventory(Integer id);
     boolean existsById(Integer id);
 }

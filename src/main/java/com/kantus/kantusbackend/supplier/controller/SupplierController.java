@@ -62,4 +62,10 @@ public class SupplierController {
     public void deactivateSupplier(@PathVariable Integer id) {
         supplierService.deactivateSupplier(id);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteSupplier(@PathVariable Integer id) {
+        supplierService.deleteSupplier(id);
+    }
 }

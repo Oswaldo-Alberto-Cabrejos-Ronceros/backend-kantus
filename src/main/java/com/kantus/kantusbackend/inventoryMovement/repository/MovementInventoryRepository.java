@@ -8,10 +8,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 public interface MovementInventoryRepository extends JpaRepository<MovementInventory, Integer> {
+
+    boolean existsByProductInventory_Id(Integer productId);
 
     @Query("SELECT m FROM MovementInventory m " +
             "WHERE (:productId IS NULL OR m.productInventory.id = :productId) " +
@@ -26,7 +29,6 @@ public interface MovementInventoryRepository extends JpaRepository<MovementInven
             Pageable pageable
     );
 
-    // Reportes: movimientos en rango de fechas
     @Query("SELECT m FROM MovementInventory m LEFT JOIN FETCH m.productInventory " +
             "WHERE m.fecha >= :startDate AND m.fecha <= :endDate ORDER BY m.fecha DESC")
     List<MovementInventory> findByDateRange(
@@ -35,18 +37,25 @@ public interface MovementInventoryRepository extends JpaRepository<MovementInven
     );
 
     // Conteo de entradas en rango
-    @Query("SELECT COUNT(m) FROM MovementInventory m WHERE m.tipo = 'ENTRADA' AND m.fecha >= :startDate AND m.fecha <= :endDate")
+    @Query("SELECT COUNT(m) FROM MovementInventory m WHERE m.tipo = com.kantus.kantusbackend.inventoryMovement.enums.MovementTypeInventory.ENTRADA AND m.fecha >= :startDate AND m.fecha <= :endDate")
     Integer countEntradasInRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
-    // Conteo de salidas en rango
-    @Query("SELECT COUNT(m) FROM MovementInventory m WHERE m.tipo = 'SALIDA' AND m.fecha >= :startDate AND m.fecha <= :endDate")
+    // Conteo de todas las salidas en rango (SALIDA + SALIDA_VENTA + MERMA)
+    @Query("SELECT COUNT(m) FROM MovementInventory m WHERE m.tipo <> com.kantus.kantusbackend.inventoryMovement.enums.MovementTypeInventory.ENTRADA AND m.fecha >= :startDate AND m.fecha <= :endDate")
     Integer countSalidasInRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
-    // Suma de cantidades de entradas
-    @Query("SELECT COALESCE(SUM(m.cantidad), 0) FROM MovementInventory m WHERE m.tipo = 'ENTRADA' AND m.fecha >= :startDate AND m.fecha <= :endDate")
-    Integer sumCantidadEntradasInRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+    // Suma de cantidades de entradas — BigDecimal
+    @Query("SELECT COALESCE(SUM(m.cantidad), 0) FROM MovementInventory m WHERE m.tipo = com.kantus.kantusbackend.inventoryMovement.enums.MovementTypeInventory.ENTRADA AND m.fecha >= :startDate AND m.fecha <= :endDate")
+    BigDecimal sumCantidadEntradasInRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
-    // Suma de cantidades de salidas
-    @Query("SELECT COALESCE(SUM(m.cantidad), 0) FROM MovementInventory m WHERE m.tipo = 'SALIDA' AND m.fecha >= :startDate AND m.fecha <= :endDate")
-    Integer sumCantidadSalidasInRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+    // Suma de cantidades de salidas — BigDecimal (incluye SALIDA, SALIDA_VENTA, MERMA)
+    @Query("SELECT COALESCE(SUM(m.cantidad), 0) FROM MovementInventory m WHERE m.tipo <> com.kantus.kantusbackend.inventoryMovement.enums.MovementTypeInventory.ENTRADA AND m.fecha >= :startDate AND m.fecha <= :endDate")
+    BigDecimal sumCantidadSalidasInRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
+    // Conteo y suma de mermas
+    @Query("SELECT COUNT(m) FROM MovementInventory m WHERE m.tipo = com.kantus.kantusbackend.inventoryMovement.enums.MovementTypeInventory.MERMA AND m.fecha >= :startDate AND m.fecha <= :endDate")
+    Integer countMermasInRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
+
+    @Query("SELECT COALESCE(SUM(m.cantidad), 0) FROM MovementInventory m WHERE m.tipo = com.kantus.kantusbackend.inventoryMovement.enums.MovementTypeInventory.MERMA AND m.fecha >= :startDate AND m.fecha <= :endDate")
+    BigDecimal sumCantidadMermasInRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 }
