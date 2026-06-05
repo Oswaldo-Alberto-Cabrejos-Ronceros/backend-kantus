@@ -26,4 +26,22 @@ public interface SaleRepository extends JpaRepository<Sale, Integer> {
     );
 
     Page<Sale> findAllByOrderByDateDesc(Pageable pageable);
+
+    @Query("SELECT COALESCE(SUM(s.amount), 0) FROM Sale s WHERE s.date >= :start AND s.date <= :end")
+    java.math.BigDecimal sumTotalByDateRange(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
+
+    @Query("SELECT COUNT(s) FROM Sale s WHERE s.date >= :start AND s.date <= :end")
+    Long countByDateRange(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
+
+    /** Ventas agrupadas por día para el gráfico */
+    @Query("SELECT CAST(s.date AS date) AS fecha, COALESCE(SUM(s.amount), 0) AS total " +
+           "FROM Sale s WHERE s.date >= :start AND s.date <= :end " +
+           "GROUP BY CAST(s.date AS date) ORDER BY CAST(s.date AS date)")
+    java.util.List<Object[]> sumByDay(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
 }

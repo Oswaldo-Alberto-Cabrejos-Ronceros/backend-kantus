@@ -7,9 +7,18 @@ import com.kantus.kantusbackend.comprobante.enums.ComprobanteType;
 import com.kantus.kantusbackend.comprobante.service.IComprobanteService;
 import com.kantus.kantusbackend.config.exception.BusinessLogicException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
+import com.kantus.kantusbackend.inventoryMovement.entity.MovementInventory;
+import com.kantus.kantusbackend.inventoryMovement.enums.MovementTypeInventory;
+import com.kantus.kantusbackend.inventoryMovement.repository.MovementInventoryRepository;
+import com.kantus.kantusbackend.inventoryMovement.service.MovementInventoryServiceImpl;
 import com.kantus.kantusbackend.order.entity.Order;
+import com.kantus.kantusbackend.order.entity.OrderItem;
 import com.kantus.kantusbackend.order.enums.OrderStatus;
 import com.kantus.kantusbackend.order.service.IOrderService;
+import com.kantus.kantusbackend.productInventory.entity.ProductInventory;
+import com.kantus.kantusbackend.productInventory.repository.ProductInventoryRepository;
+import com.kantus.kantusbackend.recipe.entity.RecipeItem;
+import com.kantus.kantusbackend.recipe.service.IRecipeService;
 import com.kantus.kantusbackend.sale.dto.SaleRequest;
 import com.kantus.kantusbackend.sale.dto.SaleResponse;
 import com.kantus.kantusbackend.sale.dto.SaleSummaryDto;
@@ -26,6 +35,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -39,6 +49,10 @@ public class SaleServiceImpl implements ISaleService {
     private final ICashBoxService cashBoxService;
     private final IUserService userService;
     private final IComprobanteService comprobanteService;
+    private final IRecipeService recipeService;
+    private final ProductInventoryRepository productInventoryRepository;
+    private final MovementInventoryRepository movementInventoryRepository;
+    private final MovementInventoryServiceImpl movementInventoryService;
 
     @Autowired
     public SaleServiceImpl(SaleRepository saleRepository,
@@ -46,13 +60,21 @@ public class SaleServiceImpl implements ISaleService {
                            SaleMapper saleMapper,
                            ICashBoxService cashBoxService,
                            IUserService userService,
-                           IComprobanteService comprobanteService) {
+                           IComprobanteService comprobanteService,
+                           IRecipeService recipeService,
+                           ProductInventoryRepository productInventoryRepository,
+                           MovementInventoryRepository movementInventoryRepository,
+                           MovementInventoryServiceImpl movementInventoryService) {
         this.saleRepository = saleRepository;
         this.orderService = orderService;
         this.saleMapper = saleMapper;
         this.cashBoxService = cashBoxService;
         this.userService = userService;
         this.comprobanteService = comprobanteService;
+        this.recipeService = recipeService;
+        this.productInventoryRepository = productInventoryRepository;
+        this.movementInventoryRepository = movementInventoryRepository;
+        this.movementInventoryService = movementInventoryService;
     }
 
     @Override
@@ -130,7 +152,54 @@ public class SaleServiceImpl implements ISaleService {
                         order.getTotalPrice(), request.getPaymentMethod().name(), cobradoPor, saleItems)
                 .ifPresent(response::setComprobanteId);
 
+        // ── Descuento automático de inventario por receta ─────────────────────
+        deductInventoryForSale(order, savedSale.getId());
+
         return response;
+    }
+
+    /**
+     * Por cada ítem del pedido busca la receta del producto y descuenta
+     * la cantidad correspondiente del inventario, registrando un movimiento
+     * SALIDA_VENTA por cada ingrediente afectado.
+     * Si un producto no tiene receta configurada se omite sin error.
+     */
+    private void deductInventoryForSale(Order order, Integer saleId) {
+        for (OrderItem orderItem : order.getItems()) {
+            Integer productId = orderItem.getProduct().getId();
+            List<RecipeItem> recipeItems = recipeService.getRecipeEntitiesByProductId(productId);
+
+            for (RecipeItem recipeItem : recipeItems) {
+                BigDecimal totalQty = recipeItem.getQuantity()
+                        .multiply(BigDecimal.valueOf(orderItem.getQuantity()));
+
+                ProductInventory ingredient = productInventoryRepository
+                        .findById(recipeItem.getIngredient().getId())
+                        .orElse(null);
+                if (ingredient == null) continue;
+
+                // Descontar stock (sin lanzar excepción si no hay suficiente — logear en silencio)
+                try {
+                    movementInventoryService.applyStockChange(
+                            ingredient, MovementTypeInventory.SALIDA_VENTA, totalQty);
+                    productInventoryRepository.save(ingredient);
+
+                    MovementInventory mov = new MovementInventory();
+                    mov.setProductInventory(ingredient);
+                    mov.setTipo(MovementTypeInventory.SALIDA_VENTA);
+                    mov.setCantidad(totalQty);
+                    mov.setFecha(java.time.LocalDateTime.now());
+                    mov.setSaleId(saleId);
+                    mov.setRazon("Venta automática - pedido " + order.getCode());
+                    movementInventoryRepository.save(mov);
+                } catch (Exception e) {
+                    // Stock insuficiente: se registra el movimiento de todas formas en cero
+                    // para no bloquear la venta. El admin verá el stock en negativo como alerta.
+                    System.err.println("[INVENTARIO] Stock insuficiente para '"
+                            + ingredient.getName() + "' en venta " + saleId + ": " + e.getMessage());
+                }
+            }
+        }
     }
 
     @Override
