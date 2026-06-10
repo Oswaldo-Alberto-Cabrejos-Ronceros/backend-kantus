@@ -20,5 +20,5 @@ public interface IComprobanteService {
 
     Optional<Integer> createForSale(ComprobanteRequest cr, String orderCode, String saleCode,
                                     BigDecimal total, String paymentMethodName, String cobradoPor,
-                                    List<SaleItemDto> items);
+                                    List<SaleItemDto> items, BigDecimal montoRecibido);
 }

@@ -16,11 +16,18 @@ import java.time.LocalDateTime;
 public class ComprobanteResponse {
     private Integer id;
     private ComprobanteType tipo;
+    /** Serie + correlativo formateado: B001-00000123 */
+    private String numeroComprobante;
+    private String serie;
+    private Integer correlativo;
     private String clienteNombre;
     private String clienteDocumento;
     private String orderCode;
     private String saleCode;
     private BigDecimal total;
+    /** Monto recibido y vuelto (solo pago en efectivo; null en otros métodos). */
+    private BigDecimal montoRecibido;
+    private BigDecimal vuelto;
     private String itemsJson;
     private String metodoPago;
     private String cobradoPor;

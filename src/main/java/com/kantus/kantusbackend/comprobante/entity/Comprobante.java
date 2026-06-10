@@ -33,6 +33,13 @@ public class Comprobante {
     @Column(nullable = false)
     private ComprobanteType tipo;
 
+    /** Serie del comprobante (estándar SUNAT): B### boleta, F### factura. */
+    @Column(length = 4)
+    private String serie;
+
+    /** Correlativo dentro de la serie. Junto a la serie forma el número: B001-00000123. */
+    private Integer correlativo;
+
     /** Nombre o razón social del cliente */
     @Column(name = "cliente_nombre", nullable = false)
     private String clienteNombre;
@@ -62,4 +69,12 @@ public class Comprobante {
 
     @Column(name = "fecha_emision", nullable = false)
     private LocalDateTime fechaEmision;
+
+    /** Efectivo entregado por el cliente. Solo aplica cuando el pago es en EFECTIVO. */
+    @Column(name = "monto_recibido", precision = 10, scale = 2)
+    private BigDecimal montoRecibido;
+
+    /** Vuelto = montoRecibido - total. Solo aplica para pago en EFECTIVO. */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal vuelto;
 }
