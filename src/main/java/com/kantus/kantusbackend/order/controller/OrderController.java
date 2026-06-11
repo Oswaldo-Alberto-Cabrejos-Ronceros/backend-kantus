@@ -38,6 +38,18 @@ public class OrderController {
         return orderService.getOrderById(id);
     }
 
+    // Seguimiento del cliente por código (público — sin login)
+    @GetMapping("/by-code/{code}")
+    public OrderResponse getOrderByCode(@PathVariable String code) {
+        return orderService.getOrderByCode(code);
+    }
+
+    // Pedidos abiertos de una mesa (cuenta de mesa) — mozo/cajero
+    @GetMapping("/by-table/{tableId}")
+    public java.util.List<OrderResponse> getActiveOrdersByTable(@PathVariable Integer tableId) {
+        return orderService.getActiveOrdersByTable(tableId);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse createOrder(@Valid @RequestBody OrderRequest request) {
@@ -47,6 +59,12 @@ public class OrderController {
     @PatchMapping("/{id}/status")
     public OrderResponse updateOrderStatus(@PathVariable Integer id, @RequestParam OrderStatus status) {
         return orderService.updateOrderStatus(id, status);
+    }
+
+    // Anular una comanda — solo si está PENDIENTE (mozo/cajero/admin)
+    @PatchMapping("/{id}/cancel")
+    public OrderResponse cancelOrder(@PathVariable Integer id) {
+        return orderService.cancelOrder(id);
     }
 
     @GetMapping("/delivery")

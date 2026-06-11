@@ -87,10 +87,21 @@ public class MovementInventoryServiceImpl implements IMovementInventoryService {
      * ENTRADA suma; SALIDA, SALIDA_VENTA y MERMA restan (validando stock disponible).
      */
     public void applyStockChange(ProductInventory product, MovementTypeInventory tipo, BigDecimal cantidad) {
+        applyStockChange(product, tipo, cantidad, false);
+    }
+
+    /**
+     * Variante con {@code allowNegative}: las ventas descuentan el consumo aunque
+     * el stock quede en negativo, para que el movimiento siempre quede registrado
+     * y el admin vea el déficit como alerta en inventario. Los movimientos manuales
+     * (SALIDA, MERMA) siguen validando el stock disponible.
+     */
+    public void applyStockChange(ProductInventory product, MovementTypeInventory tipo,
+                                 BigDecimal cantidad, boolean allowNegative) {
         if (tipo == MovementTypeInventory.ENTRADA) {
             product.setCantidad(product.getCantidad().add(cantidad));
         } else {
-            if (product.getCantidad().compareTo(cantidad) < 0) {
+            if (!allowNegative && product.getCantidad().compareTo(cantidad) < 0) {
                 throw new BusinessLogicException(
                         "Stock insuficiente para '" + product.getName() + "'. Disponible: "
                         + product.getCantidad() + ", requerido: " + cantidad);

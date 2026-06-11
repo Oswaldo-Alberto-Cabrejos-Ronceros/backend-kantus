@@ -92,6 +92,9 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PATCH, "/api/products/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
+                            // Promotions / ofertas — solo ADMIN gestiona; las ofertas activas
+                            // se exponen como parte del GET público de productos.
+                            .requestMatchers("/api/promotions/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.POST, "/api/categories/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PUT, "/api/categories/**").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.PATCH, "/api/categories/**").hasRole("ADMIN")
@@ -131,7 +134,18 @@ public class SecurityConfig {
                             // Orders — POST y GET son públicos (el frontend cliente crea pedidos sin auth)
                             .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
                             .requestMatchers(HttpMethod.GET, "/api/orders/**").permitAll()
+                            // Anular comanda — mozo/cajero/admin (el servicio valida que esté PENDIENTE).
+                            .requestMatchers(HttpMethod.PATCH, "/api/orders/*/cancel").hasAnyRole("ADMIN", "MOZO", "CAJERO")
+                            // El estado del pedido SOLO lo cambian cocina (preparando/listo) y repartidor (camino/entregado).
+                            // Mozo, cajero y admin no pueden modificar estados.
+                            .requestMatchers(HttpMethod.PATCH, "/api/orders/*/status").hasAnyRole("COCINERO", "DELIVERY")
                             .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "MOZO", "CAJERO", "COCINERO", "DELIVERY")
+                            // WhatsApp webhook — público (Meta accede sin auth; se valida con verify-token y firma)
+                            .requestMatchers("/api/whatsapp/webhook").permitAll()
+                            // WebSocket handshake — la autenticación se hace en el handshake (cookie JWT)
+                            .requestMatchers("/ws/**").permitAll()
+                            // Chat dashboard
+                            .requestMatchers("/api/chat/**").hasAnyRole("ADMIN", "CAJERO")
                             // Any other request must be authenticated
                             .anyRequest().authenticated();
                 })

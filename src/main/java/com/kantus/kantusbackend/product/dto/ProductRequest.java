@@ -30,4 +30,8 @@ public class ProductRequest {
 
     @NotNull(message = "La categoría es obligatoria")
     private Integer categoryId;
+
+    /** URL de imagen en Cloudinary (opcional). El frontend sube directo a Cloudinary
+     *  y solo envía la URL resultante — el backend no toca el archivo. */
+    private String imageUrl;
 }
