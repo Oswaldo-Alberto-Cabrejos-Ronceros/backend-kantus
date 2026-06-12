@@ -10,14 +10,22 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 public class SaleRequest {
-    @NotNull
+    /** Pedido único a cobrar. Opcional si se envía {@code orderIds}. */
     private Integer orderId;
+
+    /**
+     * Cuenta de mesa: varias comandas que se cobran juntas en una sola venta,
+     * un solo movimiento de caja y una sola boleta. Si está presente tiene
+     * prioridad sobre {@code orderId}.
+     */
+    private List<Integer> orderIds;
 
     @NotNull
     @JsonProperty("metodo")

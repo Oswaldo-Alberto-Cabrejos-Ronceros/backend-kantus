@@ -1,5 +1,6 @@
 package com.kantus.kantusbackend.order.service;
 
+import com.kantus.kantusbackend.config.exception.BusinessLogicException;
 import com.kantus.kantusbackend.config.exception.ResourceNotFoundException;
 import com.kantus.kantusbackend.order.dto.OrderDeliveryDto;
 import com.kantus.kantusbackend.order.dto.OrderRequest;
@@ -13,8 +14,10 @@ import com.kantus.kantusbackend.order.mapper.OrderMapper;
 import com.kantus.kantusbackend.order.repository.OrderRepository;
 import com.kantus.kantusbackend.product.entity.Product;
 import com.kantus.kantusbackend.product.service.IProductService;
+import com.kantus.kantusbackend.promotion.service.IPromotionService;
 import com.kantus.kantusbackend.table.entity.RestaurantTable;
 import com.kantus.kantusbackend.table.service.IRestaurantTableService;
+import com.kantus.kantusbackend.whatsapp.service.IConversationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -35,14 +38,20 @@ public class OrderServiceImpl implements IOrderService {
     private final OrderMapper orderMapper;
     private final IProductService productService;
     private final IRestaurantTableService tableService;
+    private final IConversationService whatsAppConversationService;
+    private final IPromotionService promotionService;
 
     @Autowired
     public OrderServiceImpl(OrderRepository orderRepository, OrderMapper orderMapper,
-                            IProductService productService, IRestaurantTableService tableService) {
+                            IProductService productService, IRestaurantTableService tableService,
+                            IConversationService whatsAppConversationService,
+                            IPromotionService promotionService) {
         this.orderRepository = orderRepository;
         this.orderMapper = orderMapper;
         this.productService = productService;
         this.tableService = tableService;
+        this.whatsAppConversationService = whatsAppConversationService;
+        this.promotionService = promotionService;
     }
 
     @Override
@@ -51,6 +60,22 @@ public class OrderServiceImpl implements IOrderService {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado"));
         return orderMapper.toResponse(order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderByCode(String code) {
+        Order order = orderRepository.findByCode(code)
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado"));
+        return orderMapper.toResponse(order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<OrderResponse> getActiveOrdersByTable(Integer tableId) {
+        java.util.List<OrderStatus> finished = java.util.List.of(OrderStatus.ENTREGADO, OrderStatus.CANCELADO);
+        return orderRepository.findByTable_IdAndStatusNotInOrderByCreatedAtAsc(tableId, finished)
+                .stream().map(orderMapper::toResponse).toList();
     }
 
     @Override
@@ -105,22 +130,34 @@ public class OrderServiceImpl implements IOrderService {
 
         for (OrderItemRequest itemRequest : request.getItems()) {
             Product product = productService.getProductEntityById(itemRequest.getProductId());
-            
+
+            // El precio se congela al crear el pedido. Si el producto tiene una
+            // oferta activa, se cobra el precio con descuento (no el precio base).
+            BigDecimal unitPrice = promotionService.resolveUnitPrice(product.getId(), product.getPrice());
+
             OrderItem item = new OrderItem();
             item.setOrder(order);
             item.setProduct(product);
-            item.setPriceUnitary(product.getPrice());
+            item.setPriceUnitary(unitPrice);
             item.setQuantity(itemRequest.getQuantity());
-            
+
             items.add(item);
-            
-            totalPrice = totalPrice.add(product.getPrice().multiply(new BigDecimal(itemRequest.getQuantity())));
+
+            totalPrice = totalPrice.add(unitPrice.multiply(new BigDecimal(itemRequest.getQuantity())));
         }
 
         order.setItems(items);
         order.setTotalPrice(totalPrice);
 
-        return orderMapper.toResponse(orderRepository.save(order));
+        Order saved = orderRepository.save(order);
+
+        // Notificación de bienvenida por WhatsApp solo para pedidos DELIVERY con teléfono.
+        // SALON no aplica porque el cliente está en el local.
+        if (type == OrderType.DELIVERY) {
+            whatsAppConversationService.sendAutomaticStatusUpdate(saved, OrderStatus.PENDIENTE);
+        }
+
+        return orderMapper.toResponse(saved);
     }
 
     @Override
@@ -129,7 +166,31 @@ public class OrderServiceImpl implements IOrderService {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado"));
         order.setStatus(status);
-        return orderMapper.toResponse(orderRepository.save(order));
+        Order saved = orderRepository.save(order);
+
+        // Notificación automática por WhatsApp (asíncrona; nunca rompe el flujo del pedido).
+        whatsAppConversationService.sendAutomaticStatusUpdate(saved, status);
+
+        return orderMapper.toResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse cancelOrder(Integer id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido no encontrado"));
+
+        // Solo se puede anular una comanda que aún no fue enviada a cocina ni cobrada.
+        // Como el inventario se descuenta al COBRAR (SaleServiceImpl), anular un pedido
+        // PENDIENTE no afecta el stock: no hay nada que reponer.
+        if (order.getStatus() != OrderStatus.PENDIENTE) {
+            throw new BusinessLogicException(
+                    "Solo se puede anular un pedido en estado PENDIENTE (aún no enviado a cocina ni cobrado).");
+        }
+
+        order.setStatus(OrderStatus.CANCELADO);
+        Order saved = orderRepository.save(order);
+        return orderMapper.toResponse(saved);
     }
 
     @Override

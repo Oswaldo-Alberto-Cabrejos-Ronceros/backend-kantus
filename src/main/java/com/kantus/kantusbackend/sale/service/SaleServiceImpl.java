@@ -39,6 +39,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class SaleServiceImpl implements ISaleService {
@@ -96,24 +97,45 @@ public class SaleServiceImpl implements ISaleService {
     @Override
     @Transactional
     public SaleResponse createSale(SaleRequest request) {
-        Order order = orderService.getOrderEntityById(request.getOrderId());
+        // Cuenta de mesa: si llegan varias comandas (orderIds) se cobran juntas en
+        // una sola venta, un solo movimiento de caja y una sola boleta.
+        List<Order> orders = resolveOrdersToCharge(request);
 
-        if (order.getStatus() == OrderStatus.CANCELADO) {
-            throw new BusinessLogicException("No se puede cobrar un pedido cancelado");
+        for (Order order : orders) {
+            if (order.getStatus() == OrderStatus.CANCELADO) {
+                throw new BusinessLogicException("No se puede cobrar el pedido " + order.getCode() + ": está cancelado");
+            }
+            if (order.getStatus() == OrderStatus.ENTREGADO) {
+                throw new BusinessLogicException("El pedido " + order.getCode() + " ya fue cobrado");
+            }
         }
 
-        if (order.getStatus() == OrderStatus.ENTREGADO) {
-            throw new BusinessLogicException("Este pedido ya fue cobrado");
+        if (orders.size() > 1) {
+            long distinctTables = orders.stream()
+                    .map(o -> o.getTable() != null ? o.getTable().getId() : null)
+                    .distinct()
+                    .count();
+            if (distinctTables > 1) {
+                throw new BusinessLogicException("Todas las comandas de la cuenta deben ser de la misma mesa");
+            }
         }
+
+        Order principalOrder = orders.get(0);
+        BigDecimal totalAmount = orders.stream()
+                .map(Order::getTotalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        String combinedOrderCode = orders.stream()
+                .map(Order::getCode)
+                .collect(Collectors.joining(" + "));
 
         String cobradoPor = userService.getAuthenticatedUserFullName();
 
         Sale sale = new Sale();
-        sale.setOrder(order);
+        sale.setOrder(principalOrder);
         sale.setCode("SAL-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         sale.setDate(LocalDateTime.now());
         sale.setPaymentMethod(request.getPaymentMethod());
-        sale.setAmount(order.getTotalPrice());
+        sale.setAmount(totalAmount);
         Sale savedSale = saleRepository.save(sale);
 
         // Si no se proporcionó cashBoxId, busca la caja activa automáticamente (útil para delivery)
@@ -121,10 +143,12 @@ public class SaleServiceImpl implements ISaleService {
                 ? request.getCashBoxId()
                 : cashBoxService.findActiveCashBoxId();
 
-        cashBoxService.registerSalePayment(cashBoxId, order.getTotalPrice(),
-                request.getPaymentMethod(), request.getAmountReceived(), order.getCode(), cobradoPor);
+        cashBoxService.registerSalePayment(cashBoxId, totalAmount,
+                request.getPaymentMethod(), request.getAmountReceived(), combinedOrderCode, cobradoPor);
 
-        orderService.updateOrderStatus(order.getId(), OrderStatus.ENTREGADO);
+        for (Order order : orders) {
+            orderService.updateOrderStatus(order.getId(), OrderStatus.ENTREGADO);
+        }
 
         // ── Siempre se genera una BOLETA automáticamente ──────────────────────────
         // Los datos del cliente son opcionales; si están vacíos se usan valores por defecto.
@@ -142,20 +166,41 @@ public class SaleServiceImpl implements ISaleService {
             cr.setClienteDocumento("00000000");
         }
 
-        List<SaleItemDto> saleItems = order.getItems().stream()
+        // La boleta incluye los ítems de todas las comandas cobradas
+        List<SaleItemDto> saleItems = orders.stream()
+                .flatMap(order -> order.getItems().stream())
                 .map(item -> new SaleItemDto(item.getProduct().getName(),
                         item.getQuantity(), item.getPriceUnitary()))
                 .toList();
 
         SaleResponse response = saleMapper.toResponse(savedSale);
-        comprobanteService.createForSale(cr, order.getCode(), savedSale.getCode(),
-                        order.getTotalPrice(), request.getPaymentMethod().name(), cobradoPor, saleItems)
+        comprobanteService.createForSale(cr, combinedOrderCode, savedSale.getCode(),
+                        totalAmount, request.getPaymentMethod().name(), cobradoPor, saleItems,
+                        request.getAmountReceived())
                 .ifPresent(response::setComprobanteId);
 
         // ── Descuento automático de inventario por receta ─────────────────────
-        deductInventoryForSale(order, savedSale.getId());
+        for (Order order : orders) {
+            deductInventoryForSale(order, savedSale.getId());
+        }
 
         return response;
+    }
+
+    /**
+     * Devuelve los pedidos a cobrar: la lista de {@code orderIds} (cuenta de mesa)
+     * si está presente, o el {@code orderId} único como caso normal.
+     */
+    private List<Order> resolveOrdersToCharge(SaleRequest request) {
+        List<Integer> ids;
+        if (request.getOrderIds() != null && !request.getOrderIds().isEmpty()) {
+            ids = request.getOrderIds().stream().distinct().toList();
+        } else if (request.getOrderId() != null) {
+            ids = List.of(request.getOrderId());
+        } else {
+            throw new BusinessLogicException("Debe indicar el pedido a cobrar (orderId u orderIds)");
+        }
+        return ids.stream().map(orderService::getOrderEntityById).toList();
     }
 
     /**
@@ -178,10 +223,12 @@ public class SaleServiceImpl implements ISaleService {
                         .orElse(null);
                 if (ingredient == null) continue;
 
-                // Descontar stock (sin lanzar excepción si no hay suficiente — logear en silencio)
+                // El consumo se descuenta SIEMPRE, aunque deje el stock en negativo:
+                // el movimiento queda registrado y el admin ve el déficit como alerta.
+                // El catch es solo defensivo: un error de inventario nunca bloquea la venta.
                 try {
                     movementInventoryService.applyStockChange(
-                            ingredient, MovementTypeInventory.SALIDA_VENTA, totalQty);
+                            ingredient, MovementTypeInventory.SALIDA_VENTA, totalQty, true);
                     productInventoryRepository.save(ingredient);
 
                     MovementInventory mov = new MovementInventory();
@@ -193,9 +240,7 @@ public class SaleServiceImpl implements ISaleService {
                     mov.setRazon("Venta automática - pedido " + order.getCode());
                     movementInventoryRepository.save(mov);
                 } catch (Exception e) {
-                    // Stock insuficiente: se registra el movimiento de todas formas en cero
-                    // para no bloquear la venta. El admin verá el stock en negativo como alerta.
-                    System.err.println("[INVENTARIO] Stock insuficiente para '"
+                    System.err.println("[INVENTARIO] No se pudo descontar '"
                             + ingredient.getName() + "' en venta " + saleId + ": " + e.getMessage());
                 }
             }

@@ -15,6 +15,14 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     @EntityGraph(attributePaths = {"table", "items", "items.product"})
     Optional<Order> findById(Integer id);
 
+    // Búsqueda pública por código (ORD-XXXX) para el seguimiento del cliente sin login.
+    @EntityGraph(attributePaths = {"table", "items", "items.product"})
+    Optional<Order> findByCode(String code);
+
+    // Pedidos abiertos de una mesa (no entregados/cancelados) — para la cuenta de mesa.
+    @EntityGraph(attributePaths = {"table", "items", "items.product"})
+    java.util.List<Order> findByTable_IdAndStatusNotInOrderByCreatedAtAsc(Integer tableId, java.util.Collection<OrderStatus> statuses);
+
     // Sin items en el EntityGraph: evita el warning firstResult/maxResults+collection fetch.
     // Los items se cargan en lote (BatchSize=30) automáticamente al accederlos.
     @EntityGraph(attributePaths = {"table"})
