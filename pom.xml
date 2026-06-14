@@ -181,10 +181,14 @@
                     </excludes>
                 </configuration>
             </plugin>
+
+            <!-- UN SOLO COMPILER PLUGIN CON EL ORDEN CORRECTO -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
+                    <source>17</source>
+                    <target>17</target>
                     <!-- Orden importante: lombok y su binding antes que mapstruct-processor -->
                     <annotationProcessorPaths>
                         <path>

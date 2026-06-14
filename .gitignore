@@ -34,3 +34,7 @@ build/
 
 ### Claude
 .claude
+
+### Env
+.env
+!.env.example
